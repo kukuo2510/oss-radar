@@ -123,7 +123,7 @@
 
 ## M2 評估紀錄（2026-10-07，qwen2.5:14b，本機）
 
-翻譯 agent：`src/reader_translate.py`。評分方式：隨機抽段落（固定亂數種子），逐段人工判斷「意思正確、可直接閱讀」才算對。
+翻譯 agent：`src/reader_translate.py`（LLM 呼叫與簡轉繁在 `reader_llm.py`、術語表在 `reader_glossary.py`、重點整理在 `reader_summary.py`；抓取端的 `reader_fetch.py` 同樣拆成 `reader_common.py`／`reader_arxiv.py`／`reader_x.py`，原檔保留為入口）。評分方式：隨機抽段落（固定亂數種子），逐段人工判斷「意思正確、可直接閱讀」才算對。
 
 | 文章 | 段落 | 自動檢查通過 | 人工抽樣正確 | 耗時 |
 |---|---|---|---|---|

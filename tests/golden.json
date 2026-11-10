@@ -1,0 +1,1509 @@
+{
+ "dir": {
+  "db": [
+   "ConnectionPool",
+   "Jsonb",
+   "Path",
+   "READING_JSON_FIELDS",
+   "READING_LIST_COLUMNS",
+   "READING_UPDATABLE",
+   "SCHEMA",
+   "_get_pool",
+   "_pool",
+   "_reset",
+   "_utcnow",
+   "add_reading_item",
+   "atexit",
+   "claim_next_reading_item",
+   "count_pending_reading_items",
+   "datetime",
+   "delete_reading_item",
+   "dict_row",
+   "get_all_embeddings",
+   "get_all_trend_scores",
+   "get_connection",
+   "get_item",
+   "get_item_tags",
+   "get_items",
+   "get_items_by_keys",
+   "get_items_missing_embeddings",
+   "get_latest_interactions",
+   "get_narrations_map",
+   "get_reading_doc",
+   "get_reading_item",
+   "get_tags_for_keys",
+   "get_tags_with_counts",
+   "get_top_trend_scores",
+   "get_worker_status",
+   "init_db",
+   "list_reading_items",
+   "load_dotenv",
+   "os",
+   "psycopg",
+   "reading_ids_missing_summary",
+   "record_interaction",
+   "record_snapshots",
+   "requeue_interrupted_reading_items",
+   "save_reading_doc",
+   "save_reading_translation",
+   "timezone",
+   "tuple_row",
+   "update_reading_item",
+   "upsert_embeddings",
+   "upsert_items",
+   "upsert_narrations",
+   "upsert_tags",
+   "upsert_trend_scores",
+   "worker_heartbeat"
+  ],
+  "reader_fetch": [
+   "ARXIV_ID_RE",
+   "ARXIV_MIN_INTERVAL",
+   "BeautifulSoup",
+   "Blocks",
+   "CODE_FIRST_LINE_RE",
+   "CODE_LINE_RE",
+   "HEADERS",
+   "HEADING_RE",
+   "LAParams",
+   "MAX_PARAGRAPH",
+   "NavigableString",
+   "OUT_DIR",
+   "Path",
+   "TESTSET_PATH",
+   "Tag",
+   "X_STATUS_RE",
+   "_arxiv_from_html",
+   "_arxiv_from_pdf",
+   "_arxiv_get",
+   "_classify_fence",
+   "_clean",
+   "_fxtwitter",
+   "_inline_text",
+   "_last_arxiv_request",
+   "_now",
+   "_parse_fence",
+   "_pdf_heading",
+   "_split_long",
+   "_walk_arxiv",
+   "_x_article_blocks",
+   "_x_post_blocks",
+   "arxiv_metadata",
+   "datetime",
+   "feedparser",
+   "fetch",
+   "fetch_arxiv",
+   "fetch_x",
+   "io",
+   "json",
+   "main",
+   "parse_arxiv_id",
+   "parse_x_status",
+   "pdf_extract_text",
+   "re",
+   "requests",
+   "save",
+   "summarize",
+   "sys",
+   "time",
+   "timezone",
+   "urljoin"
+  ],
+  "reader_translate": [
+   "CALL_RE",
+   "CJK_RE",
+   "CN_DIGITS",
+   "CN_NUM_RE",
+   "CODE_RE",
+   "DEFAULT_MODEL",
+   "FOREIGN_SCRIPT_RE",
+   "GLOSSARY_PROMPT",
+   "LATEX_RE",
+   "LEFTOVER_EN_RE",
+   "LIST_ITEM_RE",
+   "LIST_MARKER_RE",
+   "MATH_RE",
+   "MAX_ATTEMPTS",
+   "NO_MATCH_RE",
+   "NUMBER_RE",
+   "OLLAMA_URL",
+   "PREAMBLE_RE",
+   "Path",
+   "REDUCE_PROMPT",
+   "SUMMARY_CHUNK_CHARS",
+   "SUMMARY_PROMPT",
+   "SYSTEM_PROMPT",
+   "TAIWAN_FIXES",
+   "URL_RE",
+   "_TO_TAIWAN",
+   "_ask_summary",
+   "_cn_to_int",
+   "_hash",
+   "_now",
+   "_out_path",
+   "_parse_summary",
+   "_prompt",
+   "_protected",
+   "_summary_source_blocks",
+   "_terms_in",
+   "argparse",
+   "build_glossary",
+   "chat",
+   "check",
+   "datetime",
+   "hashlib",
+   "json",
+   "main",
+   "opencc",
+   "os",
+   "re",
+   "requests",
+   "stats",
+   "summarize",
+   "sys",
+   "time",
+   "timezone",
+   "to_taiwan",
+   "translate",
+   "translate_block",
+   "translate_doc",
+   "unwrap_spurious"
+  ],
+  "api": [
+   "ADMIN_TOKEN",
+   "BaseModel",
+   "CORSMiddleware",
+   "FastAPI",
+   "HTTPException",
+   "Header",
+   "InteractionIn",
+   "MAX_PENDING_READING",
+   "Optional",
+   "PIPELINE_STEPS",
+   "Query",
+   "ReadingIn",
+   "ReadingPatch",
+   "TextEmbedding",
+   "WORKER_ONLINE_SECONDS",
+   "_allowed_origins_env",
+   "_search_model",
+   "add_reading",
+   "add_reading_item",
+   "app",
+   "classify",
+   "compute_recommendations",
+   "cosine_sim",
+   "count_pending_reading_items",
+   "create_interaction",
+   "datetime",
+   "delete_reading_item",
+   "embed_module",
+   "gc",
+   "get_all_embeddings",
+   "get_item",
+   "get_item_tags",
+   "get_items",
+   "get_items_by_keys",
+   "get_narrations_map",
+   "get_reading_item",
+   "get_search_model",
+   "get_tags_for_keys",
+   "get_tags_with_counts",
+   "get_top_trend_scores",
+   "get_worker_status",
+   "hydrate",
+   "hydrate_many",
+   "ingest_arxiv",
+   "ingest_github",
+   "ingest_hf",
+   "init_db",
+   "item_detail",
+   "list_items",
+   "list_reading_items",
+   "list_tags",
+   "load_model",
+   "normalize_reading_url",
+   "np",
+   "on_startup",
+   "os",
+   "reader_fetch",
+   "reading_detail",
+   "reading_list",
+   "reading_worker_status",
+   "recommendations",
+   "record_interaction",
+   "remove_reading",
+   "report_agent",
+   "retry_reading",
+   "run_step",
+   "search",
+   "timezone",
+   "trend",
+   "trending",
+   "update_reading",
+   "update_reading_item"
+  ]
+ },
+ "routes": [
+  [
+   [
+    "GET",
+    "HEAD"
+   ],
+   "/openapi.json",
+   "openapi"
+  ],
+  [
+   [
+    "GET",
+    "HEAD"
+   ],
+   "/docs",
+   "swagger_ui_html"
+  ],
+  [
+   [
+    "GET",
+    "HEAD"
+   ],
+   "/docs/oauth2-redirect",
+   "swagger_ui_redirect"
+  ],
+  [
+   [
+    "GET",
+    "HEAD"
+   ],
+   "/redoc",
+   "redoc_html"
+  ],
+  [
+   [
+    "GET"
+   ],
+   "/items",
+   "list_items"
+  ],
+  [
+   [
+    "GET"
+   ],
+   "/items/{source}/{source_id:path}",
+   "item_detail"
+  ],
+  [
+   [
+    "GET"
+   ],
+   "/tags",
+   "list_tags"
+  ],
+  [
+   [
+    "GET"
+   ],
+   "/trending",
+   "trending"
+  ],
+  [
+   [
+    "GET"
+   ],
+   "/recommendations",
+   "recommendations"
+  ],
+  [
+   [
+    "GET"
+   ],
+   "/search",
+   "search"
+  ],
+  [
+   [
+    "POST"
+   ],
+   "/interactions",
+   "create_interaction"
+  ],
+  [
+   [
+    "POST"
+   ],
+   "/reading",
+   "add_reading"
+  ],
+  [
+   [
+    "GET"
+   ],
+   "/reading",
+   "reading_list"
+  ],
+  [
+   [
+    "GET"
+   ],
+   "/reading/worker",
+   "reading_worker_status"
+  ],
+  [
+   [
+    "GET"
+   ],
+   "/reading/{item_id}",
+   "reading_detail"
+  ],
+  [
+   [
+    "PATCH"
+   ],
+   "/reading/{item_id}",
+   "update_reading"
+  ],
+  [
+   [
+    "POST"
+   ],
+   "/reading/{item_id}/retry",
+   "retry_reading"
+  ],
+  [
+   [
+    "DELETE"
+   ],
+   "/reading/{item_id}",
+   "remove_reading"
+  ],
+  [
+   [
+    "POST"
+   ],
+   "/admin/run-step/{step}",
+   "run_step"
+  ]
+ ],
+ "pipeline_steps": [
+  "arxiv",
+  "github",
+  "huggingface",
+  "embed",
+  "classify",
+  "trend",
+  "narrate"
+ ],
+ "reader_fetch": {
+  "pdf_heading": {
+   "1 Introduction": 1,
+   "3.2 Filtered Q-Gradients as a Trust Region": 2,
+   "10 Wall-clock (hours)": null,
+   "1.2.3 Deep": 3,
+   "Introduction": null,
+   "99 Abc": 1,
+   "2. Related Work": 1,
+   "4 x4 x4 x4 x4 x4 x4 x4 x4 x4 x4 x4 x4 x4 x4 x4 x4 x4 x4 x4 x4 x4 x4 x4 x4 x4 x4 x4 x4 x4 x": null
+  },
+  "classify_fence": [
+   "code",
+   "prompt",
+   "code",
+   "code",
+   "code",
+   "prompt"
+  ],
+  "parse_fence": [
+   [
+    "python",
+    "print(1)"
+   ],
+   [
+    "",
+    "plain"
+   ],
+   [
+    "",
+    "no fence"
+   ],
+   [
+    "js",
+    "x\n"
+   ]
+  ],
+  "parse_x_status": [
+   "1234567890123",
+   "99",
+   "1234567890123456"
+  ],
+  "parse_x_status_err": [
+   "ValueError",
+   "看不出推文 ID：nope"
+  ],
+  "parse_arxiv_id": [
+   "2401.12345v2",
+   "2401.1234",
+   "1706.03762"
+  ],
+  "parse_arxiv_id_err": [
+   "ValueError",
+   "看不出 arXiv ID：hello"
+  ],
+  "split_long": [
+   [
+    "short"
+   ],
+   [
+    "Sentence number 0 is here and it keeps going on. Sentence number 1 is here and it keeps going on. Sentence number 2 is here and it keeps going on. Sentence number 3 is here and it keeps going on. Sentence number 4 is here and it keeps going on. Sentence number 5 is here and it keeps going on. Sentence number 6 is here and it keeps going on. Sentence number 7 is here and it keeps going on. Sentence number 8 is here and it keeps going on. Sentence number 9 is here and it keeps going on. Sentence number 10 is here and it keeps going on. Sentence number 11 is here and it keeps going on. Sentence number 12 is here and it keeps going on. Sentence number 13 is here and it keeps going on. Sentence number 14 is here and it keeps going on. Sentence number 15 is here and it keeps going on. Sentence number 16 is here and it keeps going on. Sentence number 17 is here and it keeps going on. Sentence number 18 is here and it keeps going on. Sentence number 19 is here and it keeps going on. Sentence number 20 is here and it keeps going on. Sentence number 21 is here and it keeps going on. Sentence number 22 is here and it keeps going on. Sentence number 23 is here and it keeps going on. Sentence number 24 is here and it keeps going on. Sentence number 25 is here and it keeps going on. Sentence number 26 is here and it keeps going on. Sentence number 27 is here and it keeps going on. Sentence number 28 is here and it keeps going on. Sentence number 29 is here and it keeps going on.",
+    "Sentence number 30 is here and it keeps going on. Sentence number 31 is here and it keeps going on. Sentence number 32 is here and it keeps going on. Sentence number 33 is here and it keeps going on. Sentence number 34 is here and it keeps going on. Sentence number 35 is here and it keeps going on. Sentence number 36 is here and it keeps going on. Sentence number 37 is here and it keeps going on. Sentence number 38 is here and it keeps going on. Sentence number 39 is here and it keeps going on. Sentence number 40 is here and it keeps going on. Sentence number 41 is here and it keeps going on. Sentence number 42 is here and it keeps going on. Sentence number 43 is here and it keeps going on. Sentence number 44 is here and it keeps going on. Sentence number 45 is here and it keeps going on. Sentence number 46 is here and it keeps going on. Sentence number 47 is here and it keeps going on. Sentence number 48 is here and it keeps going on. Sentence number 49 is here and it keeps going on. Sentence number 50 is here and it keeps going on. Sentence number 51 is here and it keeps going on. Sentence number 52 is here and it keeps going on. Sentence number 53 is here and it keeps going on. Sentence number 54 is here and it keeps going on. Sentence number 55 is here and it keeps going on. Sentence number 56 is here and it keeps going on. Sentence number 57 is here and it keeps going on. Sentence number 58 is here and it keeps going on. Sentence number 59 is here and it keeps going on.",
+    "Sentence number 60 is here and it keeps going on. Sentence number 61 is here and it keeps going on. Sentence number 62 is here and it keeps going on. Sentence number 63 is here and it keeps going on. Sentence number 64 is here and it keeps going on. Sentence number 65 is here and it keeps going on. Sentence number 66 is here and it keeps going on. Sentence number 67 is here and it keeps going on. Sentence number 68 is here and it keeps going on. Sentence number 69 is here and it keeps going on. Sentence number 70 is here and it keeps going on. Sentence number 71 is here and it keeps going on. Sentence number 72 is here and it keeps going on. Sentence number 73 is here and it keeps going on. Sentence number 74 is here and it keeps going on. Sentence number 75 is here and it keeps going on. Sentence number 76 is here and it keeps going on. Sentence number 77 is here and it keeps going on. Sentence number 78 is here and it keeps going on. Sentence number 79 is here and it keeps going on."
+   ]
+  ],
+  "arxiv_from_html": [
+   [
+    {
+     "id": "b0",
+     "type": "heading",
+     "translate": true,
+     "text": "1 Introduction",
+     "level": 1
+    },
+    {
+     "id": "b1",
+     "type": "paragraph",
+     "translate": true,
+     "text": "We study $x^2$ growth. Next sentence."
+    },
+    {
+     "id": "b2",
+     "type": "heading",
+     "translate": true,
+     "text": "1.1 Details",
+     "level": 2
+    },
+    {
+     "id": "b3",
+     "type": "math",
+     "translate": false,
+     "text": "E=mc^2",
+     "label": "(1)"
+    },
+    {
+     "id": "b4",
+     "type": "image",
+     "translate": true,
+     "text": "Figure 1: A figure",
+     "src": "https://arxiv.org/html/2401.00001v1/fig/a.png",
+     "extra_src": [
+      "https://arxiv.org/html/2401.00001v1/fig/b.png"
+     ]
+    },
+    {
+     "id": "b5",
+     "type": "table",
+     "translate": true,
+     "text": "Table 1: T",
+     "rows": [
+      [
+       "h1",
+       "h2"
+      ],
+      [
+       "1",
+       "2"
+      ]
+     ]
+    },
+    {
+     "id": "b6",
+     "type": "list",
+     "translate": true,
+     "items": [
+      "first",
+      "second $y$"
+     ],
+     "ordered": false
+    },
+    {
+     "id": "b7",
+     "type": "list",
+     "translate": true,
+     "items": [
+      "one",
+      "two"
+     ],
+     "ordered": true
+    },
+    {
+     "id": "b8",
+     "type": "code",
+     "translate": false,
+     "text": "print(1)\nprint(2)"
+    },
+    {
+     "id": "b9",
+     "type": "heading",
+     "translate": true,
+     "text": "References",
+     "level": 1
+    },
+    {
+     "id": "b10",
+     "type": "paragraph",
+     "translate": false,
+     "text": "（共 2 筆參考文獻，未展開）"
+    }
+   ],
+   []
+  ],
+  "walk_arxiv": [
+   {
+    "id": "b0",
+    "type": "heading",
+    "translate": true,
+    "text": "1 Introduction",
+    "level": 1
+   },
+   {
+    "id": "b1",
+    "type": "paragraph",
+    "translate": true,
+    "text": "We study $x^2$ growth. Next sentence."
+   },
+   {
+    "id": "b2",
+    "type": "heading",
+    "translate": true,
+    "text": "1.1 Details",
+    "level": 2
+   },
+   {
+    "id": "b3",
+    "type": "math",
+    "translate": false,
+    "text": "E=mc^2",
+    "label": "(1)"
+   },
+   {
+    "id": "b4",
+    "type": "image",
+    "translate": true,
+    "text": "Figure 1: A figure",
+    "src": "https://b/fig/a.png",
+    "extra_src": [
+     "https://b/fig/b.png"
+    ]
+   },
+   {
+    "id": "b5",
+    "type": "table",
+    "translate": true,
+    "text": "Table 1: T",
+    "rows": [
+     [
+      "h1",
+      "h2"
+     ],
+     [
+      "1",
+      "2"
+     ]
+    ]
+   },
+   {
+    "id": "b6",
+    "type": "list",
+    "translate": true,
+    "items": [
+     "first",
+     "second $y$"
+    ],
+    "ordered": false
+   },
+   {
+    "id": "b7",
+    "type": "list",
+    "translate": true,
+    "items": [
+     "one",
+     "two"
+    ],
+    "ordered": true
+   },
+   {
+    "id": "b8",
+    "type": "code",
+    "translate": false,
+    "text": "print(1)\nprint(2)"
+   },
+   {
+    "id": "b9",
+    "type": "heading",
+    "translate": true,
+    "text": "References",
+    "level": 1
+   },
+   {
+    "id": "b10",
+    "type": "paragraph",
+    "translate": false,
+    "text": "（共 2 筆參考文獻，未展開）"
+   }
+  ],
+  "x_article_blocks": [
+   {
+    "id": "b0",
+    "type": "image",
+    "translate": false,
+    "src": "https://img/cover.png"
+   },
+   {
+    "id": "b1",
+    "type": "heading",
+    "translate": true,
+    "text": "Heading One",
+    "level": 1
+   },
+   {
+    "id": "b2",
+    "type": "paragraph",
+    "translate": true,
+    "text": "Para with link here.",
+    "links": [
+     {
+      "text": "link",
+      "url": "https://example.com/x"
+     }
+    ]
+   },
+   {
+    "id": "b3",
+    "type": "paragraph",
+    "translate": true,
+    "text": "Second part."
+   },
+   {
+    "id": "b4",
+    "type": "list",
+    "translate": true,
+    "items": [
+     "a",
+     "b"
+    ],
+    "ordered": false
+   },
+   {
+    "id": "b5",
+    "type": "list",
+    "translate": true,
+    "items": [
+     "c"
+    ],
+    "ordered": true
+   },
+   {
+    "id": "b6",
+    "type": "quote",
+    "translate": true,
+    "text": "quoted"
+   },
+   {
+    "id": "b7",
+    "type": "code",
+    "translate": false,
+    "text": "import os\nprint(os.name)"
+   },
+   {
+    "id": "b8",
+    "type": "prompt",
+    "translate": false,
+    "text": "You are a helpful assistant. Please write a story about a cat."
+   },
+   {
+    "id": "b9",
+    "type": "image",
+    "translate": false,
+    "src": "https://img/7.png"
+   },
+   {
+    "id": "b10",
+    "type": "embed",
+    "translate": false,
+    "url": "https://x.com/i/status/123"
+   },
+   {
+    "id": "b11",
+    "type": "divider",
+    "translate": false
+   },
+   {
+    "id": "b12",
+    "type": "heading",
+    "translate": true,
+    "text": "H3",
+    "level": 3
+   }
+  ],
+  "x_post_blocks": [
+   {
+    "id": "b0",
+    "type": "paragraph",
+    "translate": true,
+    "text": "hello"
+   },
+   {
+    "id": "b1",
+    "type": "paragraph",
+    "translate": true,
+    "text": "second"
+   },
+   {
+    "id": "b2",
+    "type": "image",
+    "translate": false,
+    "src": "u1"
+   },
+   {
+    "id": "b3",
+    "type": "embed",
+    "translate": false,
+    "url": "q"
+   }
+  ],
+  "clean": "a b c",
+  "blocks": [
+   {
+    "id": "b0",
+    "type": "paragraph",
+    "translate": true,
+    "text": "p"
+   },
+   {
+    "id": "b1",
+    "type": "image",
+    "translate": false
+   },
+   {
+    "id": "b2",
+    "type": "list",
+    "translate": true,
+    "items": [
+     "a"
+    ],
+    "ordered": false
+   }
+  ],
+  "summarize": "x-post            3 區塊  待翻      6 字元  paragraph=1 list=1 code=1",
+  "consts": [
+   3.0,
+   "(\\d{4}\\.\\d{4,5})(v\\d+)?",
+   "(?:x|twitter)\\.com/(?:(\\w+)|i)/status(?:es)?/(\\d+)",
+   {
+    "User-Agent": "oss-radar-reader/0.1 (personal reading tool; https://github.com/kukuo2510/oss-radar)"
+   },
+   "data\\reader",
+   "src\\reader_testset.txt"
+  ],
+  "doc": "深讀功能 M1：把一篇內容（arXiv 論文、X 貼文／長文）抓下來，轉成統一的「區塊」格式。\n\n後續的翻譯 agent 跟閱讀頁都只認這個格式，不需要知道內容原本來自哪裡。\n\n文件格式（dict，存成 JSON）：\n    schema       格式版本（目前 1）\n    source       \"arxiv\" | \"x\"\n    source_id    arXiv ID 或推文 ID\n    url          原文連結（閱讀頁的「原文」按鈕跟出處區塊都用這個）\n    title, authors, published_at, fetched_at\n    extraction   用哪種方式抽出來的：arxiv-html / arxiv-pdf / x-article / x-post\n    full_text    是否拿到全文（失敗退回只有摘要時為 False）\n    warnings     抽取過程中值得讓讀者知道的事（例如 PDF 模式公式會遺失）\n    blocks       區塊清單，每個區塊：\n        id         \"b0\"、\"b1\"…，翻譯結果靠它對回原文\n        type       heading / paragraph / quote / list / code / prompt / math / image / table / embed / divider\n        translate  這個區塊要不要翻譯（程式碼、提示詞、公式一律 False）\n        text       區塊文字（list 用 items；image/table 的 text 是圖說）\n        其他依類型：level（heading）、items/ordered（list）、lang（code）、src（image）、\n                    url（embed）、links（文字裡的超連結）、marks（粗斜體，Draft.js 原始 offset）\n\n用法（在 src/ 底下）：\n    python reader_fetch.py <arXiv ID 或網址> [<X 網址> ...]\n    python reader_fetch.py --testset          # 跑 reader_testset.txt 裡的測試文章\n",
+  "fetch_unsupported": [
+   "ValueError",
+   "不支援的來源：https://example.com"
+  ],
+  "fetch_routes": [
+   [
+    {
+     "tag": "fetch_x"
+    },
+    {
+     "tag": "fetch_arxiv"
+    },
+    {
+     "tag": "fetch_arxiv"
+    }
+   ],
+   [
+    [
+     "fetch_x",
+     "https://x.com/a/status/12345678901"
+    ],
+    [
+     "fetch_arxiv",
+     "2401.00001"
+    ],
+    [
+     "fetch_arxiv",
+     "https://arxiv.org/abs/2401.00001"
+    ]
+   ]
+  ],
+  "arxiv_get_throttle": [
+   [
+    [
+     "get",
+     "u1",
+     {
+      "User-Agent": "oss-radar-reader/0.1 (personal reading tool; https://github.com/kukuo2510/oss-radar)"
+     },
+     60
+    ],
+    [
+     "sleep",
+     2.0
+    ],
+    [
+     "get",
+     "u2",
+     {
+      "User-Agent": "oss-radar-reader/0.1 (personal reading tool; https://github.com/kukuo2510/oss-radar)"
+     },
+     60
+    ]
+   ],
+   1003.0
+  ]
+ },
+ "reader_translate": {
+  "protected_latex": [
+   [
+    "4",
+    "1200",
+    "95%"
+   ],
+   [
+    "$x^2$",
+    "`seek(t)`",
+    "https://a.b/c?d=1",
+    "22"
+   ],
+   [
+    "track()",
+    "lib/motion.js"
+   ],
+   []
+  ],
+  "protected_nomatch": [
+   [
+    "4",
+    "1200",
+    "95%"
+   ],
+   [
+    "`seek(t)`",
+    "https://a.b/c?d=1",
+    "2",
+    "22"
+   ],
+   [
+    "track()",
+    "lib/motion.js"
+   ],
+   []
+  ],
+  "unwrap": [
+   "用 30 與 9 和 $x$ 與 `f`",
+   "b c"
+  ],
+  "to_taiwan": [
+   "這個軟體的文件和文件，預設執行",
+   "漸層置中擴充資訊透過回饋管線最佳化",
+   "質量 選單",
+   ""
+  ],
+  "cn_to_int": {
+   "二十二": 22,
+   "十二": 12,
+   "二零二六": 2026,
+   "兩百": 200,
+   "三千五百": 3500,
+   "九": 9,
+   "十": 10,
+   "二十x": null
+  },
+  "check_latex": [
+   [],
+   [
+    "以下片段必須原樣保留但譯文裡找不到：$x^2$"
+   ],
+   [
+    "這段沒有翻譯成中文"
+   ],
+   [],
+   [],
+   [
+    "譯文是空的"
+   ],
+   [
+    "譯文開頭多了「以下是翻譯」之類的前言，只要輸出譯文本身",
+    "譯文夾雜了韓文或日文字元，只能用繁體中文",
+    "譯文還留著沒翻的英文單字：the、with，請整句翻成中文"
+   ],
+   [
+    "譯文太短（只有原文長度的 1%），可能漏翻"
+   ],
+   [],
+   []
+  ],
+  "check_nomatch": [
+   [],
+   [
+    "以下片段必須原樣保留但譯文裡找不到：2"
+   ],
+   [
+    "這段沒有翻譯成中文"
+   ],
+   [
+    "原文的金額是美元，譯文要保留 $ 符號（例如 $4），不要寫成「元」"
+   ],
+   [],
+   [
+    "譯文是空的"
+   ],
+   [
+    "譯文開頭多了「以下是翻譯」之類的前言，只要輸出譯文本身",
+    "譯文夾雜了韓文或日文字元，只能用繁體中文",
+    "譯文還留著沒翻的英文單字：the、with，請整句翻成中文"
+   ],
+   [
+    "譯文太短（只有原文長度的 1%），可能漏翻"
+   ],
+   [],
+   []
+  ],
+  "prompt": [
+   "術語表：\n- agent → 代理\n- token → token（保留英文）\n\n前文（僅供理解上下文，不要翻譯）：\nprev text\n\n請翻譯：\nAn agent uses tokens.",
+   "請翻譯以下清單，每一項保留開頭的 [編號]，一項一行，項目數量不可改變：\n[1] a\n[2] b",
+   "請翻譯：\nnothing"
+  ],
+  "terms_in": [
+   {
+    "en": "agent",
+    "zh": "代理",
+    "keep_english": false
+   },
+   {
+    "en": "token",
+    "zh": "token",
+    "keep_english": true
+   }
+  ],
+  "parse_summary": [
+   [
+    {
+     "one_line": "一句話說明",
+     "key_points": [
+      {
+       "text": "重點一",
+       "blocks": [
+        "b1",
+        "b2"
+       ]
+      },
+      {
+       "text": "重點二",
+       "blocks": [
+        "b3"
+       ]
+      }
+     ]
+    },
+    []
+   ],
+   [
+    null,
+    [
+     "輸出不是合法的 JSON"
+    ]
+   ],
+   [
+    null,
+    [
+     "缺少中文的 one_line",
+     "重點少於 2 點"
+    ]
+   ],
+   [
+    null,
+    [
+     "多數重點沒有附上存在的段落編號"
+    ]
+   ],
+   [
+    null,
+    [
+     "重點少於 2 點"
+    ]
+   ]
+  ],
+  "hash": [
+   "6e7f04a1a952",
+   "0e300e3c686e"
+  ],
+  "consts": [
+   3,
+   "qwen2.5:14b",
+   "http://127.0.0.1:11434",
+   "\\$[^$]+\\$",
+   "(?!)",
+   "\\$[^$]+\\$",
+   "你是專業的技術文件譯者，負責把英文翻成繁體中文（台灣用語）。規則：\n1. 只輸出譯文本身，不要加任何說明、前言、引號，也不要寫「譯文：」。\n2. 用 $ 包住的 LaTeX 公式、用反引號 ` 包住的程式碼、函式名稱（例如 seek(t)）、檔案路徑、網址，一律原樣保留，不可翻譯或改寫；原文沒有的反引號或 $ 不要自己加。\n3. 術語表裡的詞照表翻譯；標示「保留英文」的維持英文原文。\n4. 產品、模型、公司、工具、人名等專有名詞保留英文。\n5. 數字一律照原文寫阿拉伯數字（例如 22、2026、9,500、60 fps），不要改寫成中文數字；金額保留 $ 符號（例如 $4），不要改成「元」。\n6. 使用台灣用語，例如：程式、軟體、資料、影片、品質、預設、執行、透過、介面、網路、記憶體、伺服器、使用者、漸層、置中。\n7. 譯文要自然通順，不要逐字硬翻，但不能增加或刪減原文的內容；除了專有名詞以外，不要留下沒翻的英文單字。\n8. 俚語、網路用語、慣用語要翻出實際意思，不要照字面直翻；不確定意思時，寧可意譯成通順的中文。",
+   "以下是一篇英文技術文章的節錄。請挑出文中反覆出現、翻譯時需要統一譯法的技術詞彙，最多 25 個。\n- 一般技術概念給出繁體中文（台灣用語）譯名。\n- 產品、模型、框架、工具、公司名稱，或業界習慣直接用英文的詞（例如 prompt、token、agent 若通用），標示保留英文。\n只輸出 JSON，格式：{\"terms\": [{\"en\": \"英文詞\", \"zh\": \"中文譯名\", \"keep_english\": false}]}\n\n文章節錄：\n",
+   "以下是一篇英文文章的段落，每段開頭的 [b12] 是段落編號。\n請用繁體中文（台灣用語）整理，只根據這些段落，不要加入原文沒有的內容：\n- one_line：一句話說明這篇在講什麼（40 字以內）\n- key_points：{n} 個最重要的重點，每點 60 字以內，盡量具體（方法、數字、結論）；\n  每點附上依據的段落編號 1～3 個（必須是上面出現過的編號）\n專有名詞保留英文。只輸出 JSON：\n{{\"one_line\": \"...\", \"key_points\": [{{\"text\": \"...\", \"blocks\": [\"b12\", \"b15\"]}}]}}\n{glossary}\n段落：\n",
+   "以下是同一篇英文文章分段整理出來的重點（繁體中文），每點後面的 [b12] 是原文段落編號。\n請合併成整篇文章的重點整理，去掉重複、保留最重要的：\n- one_line：一句話說明整篇在講什麼（40 字以內）\n- key_points：{n} 個重點，每點 60 字以內；blocks 沿用原本附的段落編號（1～3 個）\n只輸出 JSON：{{\"one_line\": \"...\", \"key_points\": [{{\"text\": \"...\", \"blocks\": [\"b12\"]}}]}}\n\n分段重點：\n",
+   {
+    "漸變": "漸層",
+    "居中": "置中",
+    "擴充套件": "擴充",
+    "運行": "執行",
+    "菜單": "選單",
+    "信息": "資訊",
+    "默認": "預設",
+    "優化": "最佳化",
+    "通過": "透過",
+    "反饋": "回饋",
+    "流水線": "管線"
+   },
+   "深讀功能 M2：翻譯 agent —— 把 reader_fetch.py 產出的區塊文件翻成繁體中文（台灣用語）。\n\n全程用本機 Ollama 模型，不花錢。流程：\n\n1. 建術語表：先讓模型讀標題、各章標題與開頭幾段，挑出需要統一譯法的技術詞彙\n   （哪些翻、哪些保留英文）。之後每一段只帶「這段有出現的」術語進提示詞。\n2. 逐段翻譯：每段附上前一段原文當上下文；公式、程式碼、提示詞區塊本來就標成不翻譯。\n3. 自我檢查（用程式檢查，不靠模型自評）：\n   - 公式 $…$、行內程式碼 `…`、網址、數字都要原封不動出現在譯文裡\n   - 不能整段沒翻（還是英文）、不能夾雜韓文／日文假名\n   - 譯文長度要在合理比例內（防漏翻或亂加）\n   - 不能有「以下是翻譯：」這類前言\n   - 清單的項目數要對得上\n4. 不合格就把具體錯誤原因告訴模型重翻，最多 2 次；還是不行就保留原文並標記。\n5. 輸出一律再過 OpenCC s2twp（簡體 → 台灣用語），並統計有幾段被它修正過。\n\n譯文存在原文旁邊：data/reader/<文件>.zh.json。中途中斷可以直接重跑，已翻好的段落會跳過。\n\n用法（在 src/ 底下）：\n    python reader_translate.py ../data/reader/x_2104216919033192746.json [--limit 20] [--model qwen2.5:14b]\n"
+  ],
+  "summary_src": [
+   {
+    "id": "b0",
+    "text": "hello"
+   },
+   {
+    "id": "b2",
+    "text": "a b"
+   }
+  ]
+ },
+ "global_state": {
+  "arxiv_is_latex": true,
+  "arxiv_block": {
+   "status": "ok",
+   "attempts": 1,
+   "opencc_fixed": false,
+   "text": "我們在此使用 $x^2$ 與模型。",
+   "hash": "b9617d882d3b"
+  },
+  "arxiv_title_zh": "測試",
+  "arxiv_summary": {
+   "one_line": "一句話",
+   "key_points": [
+    {
+     "text": "重點一",
+     "blocks": [
+      "b0"
+     ]
+    },
+    {
+     "text": "重點二",
+     "blocks": [
+      "b0"
+     ]
+    }
+   ]
+  },
+  "arxiv_glossary": [
+   {
+    "en": "model",
+    "zh": "模型",
+    "keep_english": false
+   }
+  ],
+  "arxiv_check_sees": [
+   "以下片段必須原樣保留但譯文裡找不到：$x^2$"
+  ],
+  "x_is_nomatch": true,
+  "x_block": {
+   "status": "ok",
+   "attempts": 1,
+   "opencc_fixed": false,
+   "text": "費用為 $4 與 $20 總共。",
+   "hash": "34b76901216e"
+  },
+  "x_check_sees": [
+   "原文的金額是美元，譯文要保留 $ 符號（例如 $4），不要寫成「元」"
+  ],
+  "x_protected_sees": [
+   "5"
+  ],
+  "worker_assign_latex": [
+   "$x$",
+   "5"
+  ],
+  "worker_assign_check": [
+   "以下片段必須原樣保留但譯文裡找不到：$x^2$"
+  ],
+  "worker_assign_nomatch": [
+   "5"
+  ],
+  "unwrap_sees": "b $x$ c",
+  "translate_block": {
+   "status": "ok",
+   "attempts": 1,
+   "opencc_fixed": false,
+   "text": "我們在此使用 $x^2$ 與模型。"
+  },
+  "math_re_other_modules": []
+ },
+ "admin_unset": {
+  "steps": [
+   "arxiv",
+   "github",
+   "huggingface",
+   "embed",
+   "classify",
+   "trend",
+   "narrate"
+  ],
+  "results": {
+   "noheader": [
+    503,
+    {
+     "detail": "admin pipeline not configured (ADMIN_TOKEN unset)"
+    }
+   ],
+   "wrong": [
+    503,
+    {
+     "detail": "admin pipeline not configured (ADMIN_TOKEN unset)"
+    }
+   ],
+   "good": [
+    503,
+    {
+     "detail": "admin pipeline not configured (ADMIN_TOKEN unset)"
+    }
+   ],
+   "remaining": [
+    503,
+    {
+     "detail": "admin pipeline not configured (ADMIN_TOKEN unset)"
+    }
+   ],
+   "boom": [
+    503,
+    {
+     "detail": "admin pipeline not configured (ADMIN_TOKEN unset)"
+    }
+   ],
+   "unknown": [
+    503,
+    {
+     "detail": "admin pipeline not configured (ADMIN_TOKEN unset)"
+    }
+   ]
+  },
+  "has_admin_token_attr": true,
+  "normalize": [
+   "https://x.com/foo/status/123456789012",
+   "https://x.com/i/status/99999999999",
+   "https://arxiv.org/abs/2401.12345",
+   "https://arxiv.org/abs/2401.12345",
+   [
+    "HTTPException",
+    400,
+    "目前只支援 X（x.com／twitter.com）貼文與 arXiv 論文連結"
+   ]
+  ]
+ },
+ "admin_set": {
+  "steps": [
+   "arxiv",
+   "github",
+   "huggingface",
+   "embed",
+   "classify",
+   "trend",
+   "narrate"
+  ],
+  "results": {
+   "noheader": [
+    401,
+    {
+     "detail": "invalid admin token"
+    }
+   ],
+   "wrong": [
+    401,
+    {
+     "detail": "invalid admin token"
+    }
+   ],
+   "good": [
+    200,
+    {
+     "step": "arxiv",
+     "status": "ok"
+    }
+   ],
+   "remaining": [
+    200,
+    {
+     "step": "embed",
+     "status": "ok",
+     "remaining": 7
+    }
+   ],
+   "boom": [
+    500,
+    {
+     "detail": "trend failed: boom"
+    }
+   ],
+   "unknown": [
+    404,
+    {
+     "detail": "unknown step 'nope', expected one of ['arxiv', 'github', 'huggingface', 'embed', 'classify', 'trend', 'narrate']"
+    }
+   ]
+  },
+  "has_admin_token_attr": true,
+  "normalize": [
+   "https://x.com/foo/status/123456789012",
+   "https://x.com/i/status/99999999999",
+   "https://arxiv.org/abs/2401.12345",
+   "https://arxiv.org/abs/2401.12345",
+   [
+    "HTTPException",
+    400,
+    "目前只支援 X（x.com／twitter.com）貼文與 arXiv 論文連結"
+   ]
+  ]
+ },
+ "own": {
+  "db": [
+   "READING_JSON_FIELDS",
+   "READING_LIST_COLUMNS",
+   "READING_UPDATABLE",
+   "SCHEMA",
+   "_get_pool",
+   "_pool",
+   "_reset",
+   "_utcnow",
+   "add_reading_item",
+   "claim_next_reading_item",
+   "count_pending_reading_items",
+   "delete_reading_item",
+   "get_all_embeddings",
+   "get_all_trend_scores",
+   "get_connection",
+   "get_item",
+   "get_item_tags",
+   "get_items",
+   "get_items_by_keys",
+   "get_items_missing_embeddings",
+   "get_latest_interactions",
+   "get_narrations_map",
+   "get_reading_doc",
+   "get_reading_item",
+   "get_tags_for_keys",
+   "get_tags_with_counts",
+   "get_top_trend_scores",
+   "get_worker_status",
+   "init_db",
+   "list_reading_items",
+   "reading_ids_missing_summary",
+   "record_interaction",
+   "record_snapshots",
+   "requeue_interrupted_reading_items",
+   "save_reading_doc",
+   "save_reading_translation",
+   "update_reading_item",
+   "upsert_embeddings",
+   "upsert_items",
+   "upsert_narrations",
+   "upsert_tags",
+   "upsert_trend_scores",
+   "worker_heartbeat"
+  ],
+  "reader_fetch": [
+   "ARXIV_ID_RE",
+   "ARXIV_MIN_INTERVAL",
+   "Blocks",
+   "CODE_FIRST_LINE_RE",
+   "CODE_LINE_RE",
+   "HEADERS",
+   "HEADING_RE",
+   "MAX_PARAGRAPH",
+   "OUT_DIR",
+   "TESTSET_PATH",
+   "X_STATUS_RE",
+   "_arxiv_from_html",
+   "_arxiv_from_pdf",
+   "_arxiv_get",
+   "_classify_fence",
+   "_clean",
+   "_fxtwitter",
+   "_inline_text",
+   "_last_arxiv_request",
+   "_now",
+   "_parse_fence",
+   "_pdf_heading",
+   "_split_long",
+   "_walk_arxiv",
+   "_x_article_blocks",
+   "_x_post_blocks",
+   "arxiv_metadata",
+   "fetch",
+   "fetch_arxiv",
+   "fetch_x",
+   "main",
+   "parse_arxiv_id",
+   "parse_x_status",
+   "save",
+   "summarize"
+  ],
+  "reader_translate": [
+   "CALL_RE",
+   "CJK_RE",
+   "CN_DIGITS",
+   "CN_NUM_RE",
+   "CODE_RE",
+   "DEFAULT_MODEL",
+   "FOREIGN_SCRIPT_RE",
+   "GLOSSARY_PROMPT",
+   "LATEX_RE",
+   "LEFTOVER_EN_RE",
+   "LIST_ITEM_RE",
+   "LIST_MARKER_RE",
+   "MATH_RE",
+   "MAX_ATTEMPTS",
+   "NO_MATCH_RE",
+   "NUMBER_RE",
+   "OLLAMA_URL",
+   "PREAMBLE_RE",
+   "REDUCE_PROMPT",
+   "SUMMARY_CHUNK_CHARS",
+   "SUMMARY_PROMPT",
+   "SYSTEM_PROMPT",
+   "TAIWAN_FIXES",
+   "URL_RE",
+   "_TO_TAIWAN",
+   "_ask_summary",
+   "_cn_to_int",
+   "_hash",
+   "_now",
+   "_out_path",
+   "_parse_summary",
+   "_prompt",
+   "_protected",
+   "_summary_source_blocks",
+   "_terms_in",
+   "build_glossary",
+   "chat",
+   "check",
+   "main",
+   "stats",
+   "summarize",
+   "to_taiwan",
+   "translate",
+   "translate_block",
+   "translate_doc",
+   "unwrap_spurious"
+  ],
+  "api": [
+   "ADMIN_TOKEN",
+   "InteractionIn",
+   "MAX_PENDING_READING",
+   "PIPELINE_STEPS",
+   "ReadingIn",
+   "ReadingPatch",
+   "WORKER_ONLINE_SECONDS",
+   "_allowed_origins_env",
+   "_search_model",
+   "add_reading",
+   "app",
+   "create_interaction",
+   "get_search_model",
+   "hydrate",
+   "hydrate_many",
+   "item_detail",
+   "list_items",
+   "list_tags",
+   "normalize_reading_url",
+   "on_startup",
+   "reading_detail",
+   "reading_list",
+   "reading_worker_status",
+   "recommendations",
+   "remove_reading",
+   "retry_reading",
+   "run_step",
+   "search",
+   "trending",
+   "update_reading"
+  ]
+ },
+ "db_checks": {
+  "no_db_env": true,
+  "pool_defined_in": [
+   "db"
+  ],
+  "pool_is_none": null,
+  "get_pool_raises_without_url": [
+   "RuntimeError",
+   "DATABASE_URL 沒有設定：本機請在專案根目錄執行 neon link 產生 .env，部署環境請在 Render 設定環境變數。"
+  ],
+  "schema_sha": "0db140cc3dd217b7ce74dcb19ad3275a3b1c5b9b",
+  "func_sigs": {
+   "_get_pool": "() -> psycopg_pool.pool.ConnectionPool",
+   "_reset": "(conn: psycopg.Connection) -> None",
+   "_utcnow": "() -> str",
+   "add_reading_item": "(url: str) -> dict",
+   "claim_next_reading_item": "() -> dict | None",
+   "count_pending_reading_items": "() -> int",
+   "delete_reading_item": "(item_id: int) -> bool",
+   "get_all_embeddings": "() -> list[dict]",
+   "get_all_trend_scores": "() -> dict",
+   "get_connection": "()",
+   "get_item": "(source: str, source_id: str) -> dict | None",
+   "get_item_tags": "(source: str, source_id: str) -> list[dict]",
+   "get_items": "(source: str | None = None, tag: str | None = None, limit: int = 50, offset: int = 0) -> list[dict]",
+   "get_items_by_keys": "(keys: list[tuple[str, str]]) -> dict",
+   "get_items_missing_embeddings": "() -> list[dict]",
+   "get_latest_interactions": "() -> dict",
+   "get_narrations_map": "() -> dict",
+   "get_reading_doc": "(item_id: int) -> tuple[dict | None, dict | None]",
+   "get_reading_item": "(item_id: int, with_content: bool = False) -> dict | None",
+   "get_tags_for_keys": "(keys: list[tuple[str, str]]) -> dict",
+   "get_tags_with_counts": "() -> list[dict]",
+   "get_top_trend_scores": "(limit: int = 20) -> list[dict]",
+   "get_worker_status": "() -> dict | None",
+   "init_db": "() -> None",
+   "list_reading_items": "() -> list[dict]",
+   "reading_ids_missing_summary": "() -> list[int]",
+   "record_interaction": "(source: str, source_id: str, action: str) -> None",
+   "record_snapshots": "(items: list[dict]) -> None",
+   "requeue_interrupted_reading_items": "() -> int",
+   "save_reading_doc": "(item_id: int, doc: dict) -> None",
+   "save_reading_translation": "(item_id: int, translation: dict) -> None",
+   "update_reading_item": "(item_id: int, **fields) -> None",
+   "upsert_embeddings": "(rows: list[dict]) -> None",
+   "upsert_items": "(items: list[dict]) -> int",
+   "upsert_narrations": "(rows: list[dict]) -> None",
+   "upsert_tags": "(rows: list[dict]) -> None",
+   "upsert_trend_scores": "(rows: list[dict]) -> None",
+   "worker_heartbeat": "(model: str) -> None"
+  },
+  "constants": {
+   "READING_LIST_COLUMNS": "'id, url, source, source_id, title, title_zh, authors, published_at, extraction, warnings, status, error, progress_done, progress_total, read_progress, created_at, updated_at'",
+   "READING_UPDATABLE": [
+    "authors",
+    "error",
+    "extraction",
+    "progress_done",
+    "progress_total",
+    "published_at",
+    "read_progress",
+    "source",
+    "source_id",
+    "status",
+    "title",
+    "title_zh",
+    "warnings"
+   ],
+   "READING_JSON_FIELDS": [
+    "authors",
+    "warnings"
+   ]
+  }
+ }
+}

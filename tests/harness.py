@@ -44,10 +44,40 @@ def own_names(modname: str) -> list[str]:
     return sorted(names)
 
 
+def _flatten(routes):
+    """FastAPI 新版的 include_router 是惰性的（app.routes 裡是 _IncludedRouter），
+    這裡遞迴展開成實際生效的路由，順序與比對用的順序一致。"""
+    for r in routes:
+        if hasattr(r, "effective_candidates"):
+            yield from _flatten(r.effective_candidates())
+        else:
+            yield r
+
+
 def route_table(api) -> list[list]:
     out = []
-    for r in api.app.routes:
+    for r in _flatten(api.app.routes):
         out.append([sorted(getattr(r, "methods", None) or []), r.path, getattr(r, "name", None)])
+    return out
+
+
+RESOLVE_PROBES = [
+    ("GET", "/reading/worker"), ("GET", "/reading/5"), ("PATCH", "/reading/5"), ("POST", "/reading/5/retry"),
+    ("DELETE", "/reading/5"), ("POST", "/reading"), ("GET", "/reading"), ("GET", "/items"), ("GET", "/items/arxiv/a/b/c"),
+    ("GET", "/tags"), ("GET", "/trending"), ("GET", "/recommendations"), ("GET", "/search"), ("POST", "/interactions"),
+    ("POST", "/admin/run-step/embed"), ("GET", "/admin/run-step/embed"), ("GET", "/openapi.json"), ("GET", "/docs"),
+    ("PUT", "/reading/worker"), ("GET", "/nothing")]
+
+
+def resolve(table: list[list]) -> list:
+    """依「路由表的順序」模擬比對：第一個路徑與方法都符合的路由名稱；沒有完全符合就找路徑符合的（405）。"""
+    from starlette.routing import compile_path
+    compiled = [(set(m), compile_path(p)[0], n) for m, p, n in table]
+    out = []
+    for method, path in RESOLVE_PROBES:
+        full = next((n for m, rx, n in compiled if rx.match(path) and method in m), None)
+        partial = next((n for m, rx, n in compiled if rx.match(path)), None)
+        out.append([method, path, full, partial if full is None else None])
     return out
 
 
@@ -442,6 +472,7 @@ def main() -> int:
         gone = sorted(set(golden["dir"][m]) - set(dir(mod)))
         print(f"       info: {m} dir() names no longer listed (imports/_pool): {gone}")
     eq("route table (method, path, name; order included)", cur["routes"], golden["routes"])
+    eq("route resolution probes (golden table vs current table)", resolve(cur["routes"]), resolve(golden["routes"]))
     eq("PIPELINE_STEPS keys", cur["pipeline_steps"], golden["pipeline_steps"])
     for k in ("reader_fetch", "reader_translate"):
         for name in golden[k]:

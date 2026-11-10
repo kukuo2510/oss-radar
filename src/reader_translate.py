@@ -21,22 +21,35 @@
 """
 
 import argparse
-import hashlib
 import json
-import os
 import re
 import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-import opencc
-import requests
+from reader_glossary import GLOSSARY_PROMPT, _terms_in, build_glossary  # noqa: F401
+from reader_llm import (  # noqa: F401
+    _TO_TAIWAN,
+    CJK_RE,
+    DEFAULT_MODEL,
+    OLLAMA_URL,
+    TAIWAN_FIXES,
+    _hash,
+    chat,
+    to_taiwan,
+)
+from reader_summary import (  # noqa: F401
+    REDUCE_PROMPT,
+    SUMMARY_CHUNK_CHARS,
+    SUMMARY_PROMPT,
+    _ask_summary,
+    _parse_summary,
+    _summary_source_blocks,
+    summarize,
+)
 
-OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434")
-DEFAULT_MODEL = os.environ.get("READER_MODEL", "qwen2.5:14b")
 MAX_ATTEMPTS = 3  # 第一次 + 重試 2 次
-_TO_TAIWAN = opencc.OpenCC("s2twp")
 
 SYSTEM_PROMPT = """你是專業的技術文件譯者，負責把英文翻成繁體中文（台灣用語）。規則：
 1. 只輸出譯文本身，不要加任何說明、前言、引號，也不要寫「譯文：」。
@@ -48,33 +61,10 @@ SYSTEM_PROMPT = """你是專業的技術文件譯者，負責把英文翻成繁�
 7. 譯文要自然通順，不要逐字硬翻，但不能增加或刪減原文的內容；除了專有名詞以外，不要留下沒翻的英文單字。
 8. 俚語、網路用語、慣用語要翻出實際意思，不要照字面直翻；不確定意思時，寧可意譯成通順的中文。"""
 
-# OpenCC 的 s2twp 只處理常見的簡繁與兩岸詞彙，實測還會漏掉一些中國用語，或把「扩展」轉成
-# 生硬的「擴充套件」。這張表在 OpenCC 之後再修一次（左邊出現就換成右邊）。
-TAIWAN_FIXES = {
-    "漸變": "漸層",
-    "居中": "置中",
-    "擴充套件": "擴充",
-    "運行": "執行",
-    "菜單": "選單",
-    "信息": "資訊",
-    "默認": "預設",
-    "優化": "最佳化",
-    "通過": "透過",
-    "反饋": "回饋",
-    "流水線": "管線",
-    # 不要加「質量→品質」：物理的 mass 在台灣也叫質量，實測會把「動作有質量」改壞成「有品質」。
-}
 
 # 譯文裡出現這些英文功能詞，代表有句子片段沒翻（專有名詞不會是這些字）。
 LEFTOVER_EN_RE = re.compile(r"(?<![A-Za-z`$])(with|the|and|of|for|from|that|this|into|your|you|is|are)(?![A-Za-z])", re.I)
 
-GLOSSARY_PROMPT = """以下是一篇英文技術文章的節錄。請挑出文中反覆出現、翻譯時需要統一譯法的技術詞彙，最多 25 個。
-- 一般技術概念給出繁體中文（台灣用語）譯名。
-- 產品、模型、框架、工具、公司名稱，或業界習慣直接用英文的詞（例如 prompt、token、agent 若通用），標示保留英文。
-只輸出 JSON，格式：{"terms": [{"en": "英文詞", "zh": "中文譯名", "keep_english": false}]}
-
-文章節錄：
-"""
 
 # $…$ 只有 arXiv 論文代表 LaTeX 公式；X 文章裡的 $ 是美元（實測「$4 per million … $20」整段被誤認成公式）。
 # translate_doc() 依文件來源切換，非 arXiv 文件改用永遠比對不到的規則。
@@ -86,7 +76,6 @@ CODE_RE = re.compile(r"`[^`]+`")
 CALL_RE = re.compile(r"(?<![\w/])[A-Za-z_][\w.]*\([\w, ]*\)|\b[\w-]+(?:/[\w.-]+)+\.\w+\b")
 URL_RE = re.compile(r"https?://[^\s)\]>，。]+")
 NUMBER_RE = re.compile(r"(?<![\w.])\d+(?:[.,]\d+)*%?")
-CJK_RE = re.compile(r"[一-鿿]")
 FOREIGN_SCRIPT_RE = re.compile(r"[가-힯぀-ヿ]")  # 韓文、日文假名
 PREAMBLE_RE = re.compile(r"^\s*(以下是|譯文|翻譯|Translation|Here is)[^\n]{0,12}[:：]")
 LIST_ITEM_RE = re.compile(r"^\s*\[(\d+)\]\s*(.*)$")
@@ -95,75 +84,6 @@ LIST_MARKER_RE = re.compile(r"^\s*\[\d+\]\s*", re.M)
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
-
-
-def _hash(block: dict) -> str:
-    raw = json.dumps([block.get("text"), block.get("items")], ensure_ascii=False)
-    return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:12]
-
-
-def chat(model: str, messages: list[dict], json_mode: bool = False, num_predict: int = 2048) -> str:
-    body = {
-        "model": model,
-        "messages": messages,
-        "stream": False,
-        "options": {"temperature": 0.2, "num_ctx": 8192, "num_predict": num_predict},
-    }
-    if json_mode:
-        body["format"] = "json"
-    resp = requests.post(f"{OLLAMA_URL}/api/chat", json=body, timeout=600)
-    resp.raise_for_status()
-    return resp.json()["message"]["content"]
-
-
-# ---------------------------------------------------------------- 術語表
-
-def build_glossary(doc: dict, model: str) -> list[dict]:
-    parts = [doc.get("title", "")]
-    parts += [b["text"] for b in doc["blocks"] if b["type"] == "heading"]
-    budget = 6000
-    for b in doc["blocks"]:
-        if b["type"] == "paragraph" and budget > 0:
-            parts.append(b["text"][:budget])
-            budget -= len(b["text"])
-    # 本機模型偶爾不照格式（例如 terms 變成字串清單），格式不對就再問一次，兩次都不行就不用術語表。
-    terms = []
-    for _ in range(2):
-        raw = chat(model, [{"role": "user", "content": GLOSSARY_PROMPT + "\n".join(parts)}], json_mode=True)
-        try:
-            parsed = json.loads(raw)
-        except json.JSONDecodeError:
-            continue
-        terms = [t for t in (parsed.get("terms", []) if isinstance(parsed, dict) else []) if isinstance(t, dict)]
-        if terms:
-            break
-    glossary, seen = [], set()
-    for t in terms:
-        en = str(t.get("en", "")).strip()
-        if not en or en.lower() in seen:
-            continue
-        seen.add(en.lower())
-        keep = bool(t.get("keep_english"))
-        zh = en if keep else to_taiwan(str(t.get("zh", "")).strip()) or en
-        glossary.append({"en": en, "zh": zh, "keep_english": keep or zh == en})
-    return glossary[:30]
-
-
-def _terms_in(text: str, glossary: list[dict]) -> list[dict]:
-    low = text.lower()
-    # 允許複數形（frame → frames），不然術語表對不到。
-    return [t for t in glossary if re.search(r"(?<!\w)" + re.escape(t["en"].lower()) + r"(?:s|es)?(?!\w)", low)]
-
-
-def to_taiwan(text: str) -> str:
-    # OpenCC s2twp 會把「文件／文档」都轉成台灣的「檔案」（簡體的文件＝file），但模型在這些文章裡
-    # 幾乎都是指 documentation。先換成佔位符避開轉換，轉完再還原成「文件」。
-    for word in ("文档", "文檔", "文件"):
-        text = text.replace(word, "")
-    text = _TO_TAIWAN.convert(text).replace("", "文件")
-    for wrong, right in TAIWAN_FIXES.items():
-        text = text.replace(wrong, right)
-    return text
 
 
 # ---------------------------------------------------------------- 檢查
@@ -314,121 +234,6 @@ def translate_block(block: dict, glossary: list[dict], context: str, model: str)
 
 
 # ---------------------------------------------------------------- 主流程
-
-# ---------------------------------------------------------------- 重點整理
-
-SUMMARY_CHUNK_CHARS = 7000  # 一次給模型看的原文長度（num_ctx 8192 的安全範圍）
-SUMMARY_PROMPT = """以下是一篇英文文章的段落，每段開頭的 [b12] 是段落編號。
-請用繁體中文（台灣用語）整理，只根據這些段落，不要加入原文沒有的內容：
-- one_line：一句話說明這篇在講什麼（40 字以內）
-- key_points：{n} 個最重要的重點，每點 60 字以內，盡量具體（方法、數字、結論）；
-  每點附上依據的段落編號 1～3 個（必須是上面出現過的編號）
-專有名詞保留英文。只輸出 JSON：
-{{"one_line": "...", "key_points": [{{"text": "...", "blocks": ["b12", "b15"]}}]}}
-{glossary}
-段落：
-"""
-REDUCE_PROMPT = """以下是同一篇英文文章分段整理出來的重點（繁體中文），每點後面的 [b12] 是原文段落編號。
-請合併成整篇文章的重點整理，去掉重複、保留最重要的：
-- one_line：一句話說明整篇在講什麼（40 字以內）
-- key_points：{n} 個重點，每點 60 字以內；blocks 沿用原本附的段落編號（1～3 個）
-只輸出 JSON：{{"one_line": "...", "key_points": [{{"text": "...", "blocks": ["b12"]}}]}}
-
-分段重點：
-"""
-
-
-def _summary_source_blocks(doc: dict) -> list[dict]:
-    """拿來整理重點的段落：一般文字類區塊（不含程式碼、提示詞、公式、參考文獻那類短句）。"""
-    out = []
-    for b in doc["blocks"]:
-        if b["type"] in {"paragraph", "quote", "heading", "list"}:
-            text = b.get("text") or " ".join(b.get("items", []))
-            if text and text != "References" and not text.startswith("（共 "):
-                out.append({"id": b["id"], "text": text})
-    return out
-
-
-def _parse_summary(raw: str, valid_ids: set[str]) -> tuple[dict | None, list[str]]:
-    """解析並檢查模型給的 JSON：重點至少 2 點、要有中文、引用的段落編號必須真的存在。"""
-    try:
-        data = json.loads(raw)
-    except json.JSONDecodeError:
-        return None, ["輸出不是合法的 JSON"]
-    issues = []
-    one_line = to_taiwan(str(data.get("one_line", "")).strip())
-    points = []
-    for p in data.get("key_points", []) if isinstance(data, dict) else []:
-        if not isinstance(p, dict):
-            continue
-        text = to_taiwan(str(p.get("text", "")).strip())
-        cited = [str(x).strip().strip("[]") for x in p.get("blocks", [])]
-        cited = [x for x in dict.fromkeys(cited) if x in valid_ids][:3]
-        if text and CJK_RE.search(text):
-            points.append({"text": text, "blocks": cited})
-    if not one_line or not CJK_RE.search(one_line):
-        issues.append("缺少中文的 one_line")
-    if len(points) < 2:
-        issues.append("重點少於 2 點")
-    uncited = sum(1 for p in points if not p["blocks"])
-    if points and uncited > len(points) // 2:
-        issues.append("多數重點沒有附上存在的段落編號")
-    if issues:
-        return None, issues
-    return {"one_line": one_line, "key_points": points}, []
-
-
-def _ask_summary(model: str, prompt: str, valid_ids: set[str]) -> dict | None:
-    messages = [{"role": "user", "content": prompt}]
-    for _ in range(3):
-        raw = chat(model, messages, json_mode=True, num_predict=1500)
-        summary, issues = _parse_summary(raw, valid_ids)
-        if summary:
-            return summary
-        messages += [
-            {"role": "assistant", "content": raw},
-            {"role": "user", "content": "有問題：" + "；".join(issues) + "。請修正後重新輸出完整 JSON。"},
-        ]
-    return None
-
-
-def summarize(doc: dict, glossary: list[dict], model: str) -> dict | None:
-    """本機模型整理重點，每點附上依據的原文段落編號（閱讀頁用來標記重點段落、點了跳過去）。
-
-    依據英文原文整理（不是譯文），避免翻譯錯誤被帶進重點。文章太長就分段整理再合併。
-    """
-    blocks = _summary_source_blocks(doc)
-    if not blocks:
-        return None
-    valid_ids = {b["id"] for b in blocks}
-    terms = [t for t in glossary if not t["keep_english"]][:20]
-    glossary_hint = ("術語譯名：" + "、".join(f"{t['en']}→{t['zh']}" for t in terms) + "\n") if terms else ""
-
-    chunks, cur, size = [], [], 0
-    for b in blocks:
-        line = f"[{b['id']}] {b['text'][:1500]}"
-        if cur and size + len(line) > SUMMARY_CHUNK_CHARS:
-            chunks.append(cur)
-            cur, size = [], 0
-        cur.append(line)
-        size += len(line)
-    if cur:
-        chunks.append(cur)
-
-    if len(chunks) == 1:
-        prompt = SUMMARY_PROMPT.format(n="3～5", glossary=glossary_hint) + "\n".join(chunks[0])
-        return _ask_summary(model, prompt, valid_ids)
-
-    # 分段整理（每段 2～3 點）再合併；合併時模型看不到原文，只沿用各段附的段落編號。
-    notes = []
-    for i, chunk in enumerate(chunks, 1):
-        print(f"  整理重點：第 {i}/{len(chunks)} 段", flush=True)
-        part = _ask_summary(model, SUMMARY_PROMPT.format(n="2～3", glossary=glossary_hint) + "\n".join(chunk), valid_ids)
-        if part:
-            notes += [f"- {p['text']} " + " ".join(f"[{bid}]" for bid in p["blocks"]) for p in part["key_points"]]
-    if not notes:
-        return None
-    return _ask_summary(model, REDUCE_PROMPT.format(n="4～6") + "\n".join(notes), valid_ids)
 
 
 def _out_path(doc_path: Path) -> Path:

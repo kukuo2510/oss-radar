@@ -1,0 +1,44 @@
+name: Reader worker
+
+# Deep-reading queue: fetch, translate (DeepSeek), summarise, narrate, then write back to Neon.
+# Replaces the scheduled task on a home PC, so nothing has to stay powered on.
+# Hourly because the site shows the worker as online only for 2 hours after its last
+# heartbeat, and GitHub's scheduled runs can start late.
+#
+# This repo is public, so these logs are too: the worker prints no article URLs,
+# titles or text when GITHUB_ACTIONS is set (reader_llm.PUBLIC_LOG).
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch: {}
+
+# One run at a time: a second worker would requeue the item the first is translating.
+concurrency:
+  group: reader-worker
+  cancel-in-progress: false
+
+jobs:
+  work:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Process the reading queue
+        working-directory: src
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          READER_MODEL: deepseek-flash
+          REPORT_AGENT_PROVIDER: deepseek
+          PYTHONUNBUFFERED: "1"
+        run: python reader_worker.py

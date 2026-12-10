@@ -3,7 +3,7 @@
 import json
 import re
 
-from reader_llm import chat, to_taiwan
+from reader_llm import DEEPSEEK_GLOSSARY_HINT, chat, to_taiwan
 
 GLOSSARY_PROMPT = """以下是一篇英文技術文章的節錄。請挑出文中反覆出現、翻譯時需要統一譯法的技術詞彙，最多 25 個。
 - 一般技術概念給出繁體中文（台灣用語）譯名。
@@ -23,8 +23,10 @@ def build_glossary(doc: dict, model: str) -> list[dict]:
             budget -= len(b["text"])
     # 本機模型偶爾不照格式（例如 terms 變成字串清單），格式不對就再問一次，兩次都不行就不用術語表。
     terms = []
+    hint = DEEPSEEK_GLOSSARY_HINT if model.startswith("deepseek") else ""
+    prompt = GLOSSARY_PROMPT + "\n".join(parts) + hint
     for _ in range(2):
-        raw = chat(model, [{"role": "user", "content": GLOSSARY_PROMPT + "\n".join(parts)}], json_mode=True)
+        raw = chat(model, [{"role": "user", "content": prompt}], json_mode=True)
         try:
             parsed = json.loads(raw)
         except json.JSONDecodeError:

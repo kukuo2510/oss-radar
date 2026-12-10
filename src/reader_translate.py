@@ -32,7 +32,9 @@ from reader_glossary import GLOSSARY_PROMPT, _terms_in, build_glossary  # noqa: 
 from reader_llm import (  # noqa: F401
     _TO_TAIWAN,
     CJK_RE,
+    DEEPSEEK_STYLE,
     DEFAULT_MODEL,
+    PUBLIC_LOG,
     OLLAMA_URL,
     TAIWAN_FIXES,
     _hash,
@@ -133,6 +135,8 @@ def check(source: str, output: str) -> list[str]:
     issues = []
     if not output.strip():
         return ["譯文是空的"]
+    if "\n" not in source and "\n" in output.strip():
+        issues.append("譯文有原文沒有的換行，可能把「前文」也翻進來了；只翻「請翻譯：」後面那段")
     if PREAMBLE_RE.search(output):
         issues.append("譯文開頭多了「以下是翻譯」之類的前言，只要輸出譯文本身")
     if FOREIGN_SCRIPT_RE.search(output):
@@ -200,7 +204,7 @@ def translate_block(block: dict, glossary: list[dict], context: str, model: str)
     # 檢查保留片段時不能把清單編號 [1]、[2] 也算進去。
     check_source = "\n".join(block["items"]) if is_list else source
     messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "system", "content": SYSTEM_PROMPT + (DEEPSEEK_STYLE if model.startswith("deepseek") else "")},
         {"role": "user", "content": _prompt(source, glossary, context, is_list)},
     ]
     history = []
@@ -257,7 +261,8 @@ def translate(doc: dict, model: str, prev: dict | None = None, limit: int | None
     if glossary is None:
         print("建立術語表…", flush=True)
         glossary = build_glossary(doc, model)
-        print(f"  {len(glossary)} 個術語：" + "、".join(f"{t['en']}→{t['zh']}" for t in glossary[:12]), flush=True)
+        terms = "" if PUBLIC_LOG else "：" + "、".join(f"{t['en']}→{t['zh']}" for t in glossary[:12])
+        print(f"  {len(glossary)} 個術語{terms}", flush=True)
 
     result = {
         "schema": 1,

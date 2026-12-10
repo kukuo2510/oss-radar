@@ -25,6 +25,7 @@ import requests
 from dotenv import load_dotenv
 
 from db import get_connection, get_narrations_map, init_db, upsert_narrations
+from reader_llm import PUBLIC_LOG, chat, to_taiwan
 from recommend import recommend
 
 # 絕對路徑指到 oss-radar/.env（這個檔案在 src/ 底下，往上一層才是專案根目錄），不靠 cwd。
@@ -32,7 +33,7 @@ from recommend import recommend
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 PROVIDER = os.environ.get("REPORT_AGENT_PROVIDER", "ollama")
-DEFAULT_MODELS = {"ollama": "qwen2.5:14b", "claude": "claude-sonnet-5"}
+DEFAULT_MODELS = {"ollama": "qwen2.5:14b", "claude": "claude-sonnet-5", "deepseek": "deepseek-flash"}
 MODEL = os.environ.get("REPORT_AGENT_MODEL", DEFAULT_MODELS[PROVIDER])
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434")
 
@@ -94,6 +95,9 @@ def narrate(item: dict) -> str:
     content = json.dumps(payload, ensure_ascii=False, default=str)
     if PROVIDER == "ollama":
         return _TO_TAIWAN.convert(_narrate_ollama(content).strip())
+    if PROVIDER == "deepseek":
+        messages = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": content}]
+        return to_taiwan(chat(MODEL, messages, num_predict=256).strip())
     response = _client().messages.create(
         model=MODEL,
         max_tokens=256,
@@ -146,7 +150,8 @@ def main() -> None:
                 "model": f"{PROVIDER}:{MODEL}",
                 "created_at": datetime.now(timezone.utc).isoformat(),
             })
-            print(f"  ({c['source']}) {title[:50]}")
+            if not PUBLIC_LOG:
+                print(f"  ({c['source']}) {title[:50]}")
 
     upsert_narrations(rows)
     print(f"Narrated and cached {len(rows)} items.")

@@ -1,21 +1,17 @@
 name: Daily data pipeline
 
-# Render's free plan has no cron feature, so this is the scheduler in production:
-# a free GitHub Actions workflow calling the deployed API's protected admin
-# endpoint once a day, one pipeline step per call. Locally, src/scheduler.py does
-# the equivalent job in-process.
+# Render's free plan has no cron feature, so this is the scheduler in production.
+# Locally, src/scheduler.py does the equivalent job in-process.
 #
-# One step per HTTP call (not one call that runs everything) is deliberate: a
-# single request running all 6 steps back-to-back OOM'd a 512MB Render free
-# instance. Splitting into separate requests keeps each one's peak memory bounded
-# to whatever that single step needs, since the process gets a chance to release
-# memory between requests.
+# Ingestion still goes through the deployed API's protected admin endpoint, one
+# source per HTTP call (a single request running everything OOM'd the 512MB Render
+# free instance).
 #
-# embed is called in a loop, not once: Render's free plan is also capped at 0.15
-# vCPU, so embedding the entire backlog in one request can run past any reasonable
-# timeout well before it runs out of memory. embed.py caps itself to ~15 items per
-# call and reports how many are still pending; this loop just keeps calling until
-# that hits 0 (or a safety cap, in case something's stuck).
+# Since 2026-11-30, embed / classify / trend no longer go through Render: the
+# 512MB / 0.15 vCPU free instance kept failing on embed (every run from 10/14 on),
+# leaving thousands of items without embeddings. These steps now run directly on
+# the GitHub Actions runner (7GB RAM, 2+ vCPU) against Neon via the DATABASE_URL
+# secret.
 
 on:
   schedule:
@@ -27,39 +23,38 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Ingest all sources
+        # Keep going even if one source fails, so the steps below still process
+        # whatever was ingested.
+        continue-on-error: true
         run: |
           for step in arxiv github huggingface; do
             echo "=== running step: $step ==="
-            curl -sf -X POST "${{ secrets.API_BASE_URL }}/admin/run-step/$step" \
+            curl -s --fail-with-body -X POST "${{ secrets.API_BASE_URL }}/admin/run-step/$step" \
               -H "X-Admin-Token: ${{ secrets.ADMIN_TOKEN }}" \
               --max-time 250
             echo
           done
 
-      - name: Embed (looped until backlog is drained)
-        run: |
-          for i in $(seq 1 40); do
-            echo "=== embed pass $i ==="
-            response=$(curl -sf -X POST "${{ secrets.API_BASE_URL }}/admin/run-step/embed" \
-              -H "X-Admin-Token: ${{ secrets.ADMIN_TOKEN }}" \
-              --max-time 250)
-            echo "$response"
-            remaining=$(echo "$response" | jq -r '.remaining // 0')
-            if [ "$remaining" -eq 0 ]; then
-              echo "embedding backlog drained"
-              break
-            fi
-          done
+      - uses: actions/checkout@v4
 
-      - name: Classify and score trend
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Embed, classify, score trend (on the runner, against Neon)
+        working-directory: src
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          EMBED_MAX_ITEMS: "100000"
+          EMBED_THREADS: "2"
         run: |
-          for step in classify trend; do
-            echo "=== running step: $step ==="
-            curl -sf -X POST "${{ secrets.API_BASE_URL }}/admin/run-step/$step" \
-              -H "X-Admin-Token: ${{ secrets.ADMIN_TOKEN }}" \
-              --max-time 250
-            echo
-          done
+          python embed.py
+          python classify.py
+          python trend.py
 
       # Off by default: it calls the paid Claude API from Render. The step, the
       # /admin/run-step/narrate endpoint and report_agent.py are kept as an opt-in
@@ -72,7 +67,7 @@ jobs:
         if: vars.ENABLE_NARRATE == 'true'
         run: |
           echo "=== running step: narrate ==="
-          curl -sf -X POST "${{ secrets.API_BASE_URL }}/admin/run-step/narrate" \
+          curl -s --fail-with-body -X POST "${{ secrets.API_BASE_URL }}/admin/run-step/narrate" \
             -H "X-Admin-Token: ${{ secrets.ADMIN_TOKEN }}" \
             --max-time 250
           echo

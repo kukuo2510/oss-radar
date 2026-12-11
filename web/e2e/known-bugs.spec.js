@@ -1,9 +1,8 @@
-// 已知的 bug：用 test.fail() 標記「目前預期會失敗」。修好之後 Playwright 會回報「預期失敗卻通過」，
-// 那時把 test.fail() 改回 test()。
+// 舊版介面有過的兩個 bug，新版已修好；留著防止再犯。
 import { openReader } from "./support/actions";
 import { expect, test } from "./support/test";
 
-test.fail("閱讀頁返回鈕連點兩下，仍停在深讀清單", async ({ page }) => {
+test("閱讀頁返回鈕連點兩下，仍停在深讀清單", async ({ page }) => {
   // 先墊一頁同源的靜態檔當「上一頁」，多退一步才看得出離開了網站。
   await page.goto("/manifest.json");
   await page.goto("/");
@@ -20,7 +19,7 @@ test.fail("閱讀頁返回鈕連點兩下，仍停在深讀清單", async ({ pag
   await expect(page.getByRole("heading", { level: 1, name: "深讀" })).toBeVisible();
 });
 
-test.fail("捲動後 1.5 秒內返回，進度仍會送出", async ({ page, api }) => {
+test("捲動後 1.5 秒內返回，進度仍會送出", async ({ page, api }) => {
   await page.goto("/");
   await openReader(page);
   await page.getByRole("main").evaluate((el) => {

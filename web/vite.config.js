@@ -11,11 +11,10 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   build: {
-    // 三個入口：正式 App、搬遷中的新版正式 App（app.html）、新版介面原型（假資料）。
+    // 兩個入口：正式 App 和新版介面原型（假資料）。
     rolldownOptions: {
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
-        app: fileURLToPath(new URL('./app.html', import.meta.url)),
         prototype: fileURLToPath(new URL('./prototype.html', import.meta.url)),
       },
     },

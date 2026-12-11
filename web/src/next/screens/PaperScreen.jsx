@@ -6,8 +6,15 @@ import OriginalLink from "../components/OriginalLink";
 import PaperBody from "../components/reader/PaperBody";
 import ReaderSettings from "../components/reader/ReaderSettings";
 import SummaryGrid from "../components/reader/SummaryGrid";
+import Segmented from "../components/Segmented";
 import useReaderPrefs from "../hooks/useReaderPrefs";
 import useReadingScroll from "../hooks/useReadingScroll";
+
+const MODES = [
+  { key: "zh", label: "中文" },
+  { key: "both", label: "對照" },
+  { key: "en", label: "原文" },
+];
 
 // 論文閱讀頁：疊在清單上面，清單維持原狀，返回時自然停在原本的位置。
 export default function PaperScreen({ paper, progress, onProgress, onBack }) {
@@ -54,7 +61,9 @@ export default function PaperScreen({ paper, progress, onProgress, onBack }) {
           <p className="m-0 mt-1 text-sm text-muted-foreground">{paper.title}</p>
           <OriginalLink url={paper.url} />
           <SummaryGrid cells={paper.summary} onJump={jump} />
-          <PaperBody blocks={paper.blocks} highlight={highlight} />
+          <Segmented label="閱讀模式" options={MODES} value={prefs.mode} onChange={(mode) => setPrefs({ mode })} />
+          {prefs.mode === "zh" && <p className="m-0 mt-2 text-xs text-muted-foreground">點任一段落可展開該段原文。</p>}
+          <PaperBody blocks={paper.blocks} highlight={highlight} mode={prefs.mode} cells={paper.summary} />
           <p className="mt-8 border-t pt-4 text-xs text-muted-foreground">這是原型示意用的虛構論文與翻譯。</p>
         </article>
       </main>

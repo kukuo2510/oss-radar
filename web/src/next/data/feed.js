@@ -39,3 +39,48 @@ export const POSTS = [
     comment: "有範例可抄，第三種和自己的流程最接近。",
   },
 ];
+
+// 「為你推薦」：type 對應上方篩選（paper／repo／model／article）。
+export const RECS = [
+  {
+    id: "rec-1",
+    type: "repo",
+    title: "demo-org/context-trimmer",
+    url: "https://example.com/repos/context-trimmer",
+    meta: "專案 · 契合 87%",
+    comment: "跟你按過讚的代理記憶主題接近。",
+  },
+  {
+    id: "rec-2",
+    type: "paper",
+    title: "示範論文：檢索結果排序為什麼不穩定",
+    url: "https://example.com/papers/demo-ranking",
+    meta: "論文 · 契合 81%",
+    comment: "有可重做的小實驗，適合拿來比較。",
+  },
+  {
+    id: "rec-3",
+    type: "article",
+    title: "示範文章：本機模型的部署筆記",
+    url: "https://example.com/articles/local-models",
+    meta: "文章 · 契合 74%",
+    comment: "實作踩坑整理，沒有評測數字。",
+  },
+];
+
+export const MODELS = [
+  {
+    id: "model-1",
+    title: "demo-org/small-embed-zh",
+    url: "https://example.com/models/small-embed-zh",
+    meta: "下載 1.2 萬",
+    comment: "中文向量模型，體積小，適合本機試。",
+  },
+  {
+    id: "model-2",
+    title: "demo-org/rerank-lite",
+    url: "https://example.com/models/rerank-lite",
+    meta: "下載 8,400",
+    comment: "重排序小模型，可接在現有搜尋後面。",
+  },
+];

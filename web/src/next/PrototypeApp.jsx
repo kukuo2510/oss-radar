@@ -15,7 +15,7 @@ import TodayScreen from "./screens/TodayScreen";
 export default function PrototypeApp() {
   const [tab, setTab] = useState("today");
   const { paperId, open, close } = usePaperRoute();
-  const { queue, add, setProgress } = useDeepReadList();
+  const { queue, add, addUrl, retry, remove, setProgress } = useDeepReadList();
   const paper = PAPERS[paperId];
 
   // 清單上的提示不帶進閱讀頁，避免蓋住內文和設定面板。
@@ -27,7 +27,7 @@ export default function PrototypeApp() {
   const screens = {
     today: <TodayScreen queue={queue} onAdd={add} />,
     explore: <PlaceholderScreen title="探索" />,
-    reading: <DeepReadScreen queue={queue} onOpen={openPaper} />,
+    reading: <DeepReadScreen queue={queue} onOpen={openPaper} onAddUrl={addUrl} onRetry={retry} onRemove={remove} />,
     search: <PlaceholderScreen title="搜尋" />,
   };
 

@@ -31,7 +31,7 @@ test("加入深讀出提示，切分頁後捲動位置還在", async ({ page }) 
   await today.evaluate((el) => (el.scrollTop = 300));
   await nav(page, "深讀").click();
   await page.getByRole("radio", { name: /處理中/ }).click();
-  await expect(panel(page, "深讀").getByRole("article")).toHaveCount(1);
+  await expect(panel(page, "深讀").getByRole("article")).toHaveCount(2); // 剛加入的＋示範用的失敗項目
   await nav(page, "今日").click();
   expect(await scrollTop(today)).toBe(300);
   expect(await overflowX(page)).toBe(false);

@@ -2,7 +2,7 @@ import { useState } from "react";
 
 // 用跟現有 App 不同的鍵，原型怎麼調都不會動到正式版的閱讀設定。
 const KEY = "oss-radar-prototype-reader";
-const DEFAULTS = { theme: "auto", fontSize: 18 };
+const DEFAULTS = { mode: "zh", theme: "auto", fontSize: 18 };
 
 function load() {
   try {

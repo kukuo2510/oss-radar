@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import { Button } from "@/next/components/ui/button";
 import OriginalLink from "./OriginalLink";
 
 export const READ_DONE = 0.98;
@@ -10,7 +11,7 @@ function statusText({ status, progress }) {
 }
 
 // 深讀清單的卡片：可閱讀的點標題區開啟，下面是閱讀進度。
-export default function PaperCard({ paper, item, onOpen }) {
+export default function PaperCard({ paper, item, onOpen, onRetry, onRemove }) {
   const ready = item.status === "ready";
   const heading = (
     <>
@@ -36,6 +37,18 @@ export default function PaperCard({ paper, item, onOpen }) {
         )}
       </h2>
       <OriginalLink url={paper.url} />
+      {item.status === "failed" ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="m-0 flex-1 text-sm text-destructive">{item.error}</p>
+          <Button variant="outline" className="h-11" onClick={() => onRetry(item.paperId)}>
+            重試
+          </Button>
+          <Button variant="outline" className="h-11" onClick={() => onRemove(item.paperId)}>
+            移除
+          </Button>
+        </div>
+      ) : (
+        <>
       <div
         role="progressbar"
         aria-label="閱讀進度"
@@ -50,6 +63,8 @@ export default function PaperCard({ paper, item, onOpen }) {
         />
       </div>
       <p className="m-0 mt-2 text-xs text-muted-foreground">{statusText(item)}</p>
+        </>
+      )}
     </article>
   );
 }

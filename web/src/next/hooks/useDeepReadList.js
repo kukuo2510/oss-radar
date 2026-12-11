@@ -15,5 +15,19 @@ export default function useDeepReadList() {
     setQueue((list) => list.map((it) => (it.paperId === paperId ? { ...it, progress } : it)));
   }, []);
 
-  return { queue, add, setProgress };
+  // 貼上的網址還沒有標題，先用網址當標題。
+  const addUrl = useCallback((url) => {
+    setQueue((list) => [{ paperId: `url-${Date.now()}`, status: "working", progress: 0, title: url, url }, ...list]);
+    toast.success("已加入深讀清單", { description: "示意，不會真的翻譯" });
+  }, []);
+
+  const retry = useCallback((paperId) => {
+    setQueue((list) => list.map((it) => (it.paperId === paperId ? { ...it, status: "working", error: null } : it)));
+  }, []);
+
+  const remove = useCallback((paperId) => {
+    setQueue((list) => list.filter((it) => it.paperId !== paperId));
+  }, []);
+
+  return { queue, add, addUrl, retry, remove, setProgress };
 }

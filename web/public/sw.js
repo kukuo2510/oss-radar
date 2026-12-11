@@ -1,7 +1,7 @@
 // 最精簡的 Service Worker：只快取「App 外殼」（app shell），
 // 讓使用者「加到主畫面」後，就算網路不穩也能立刻啟動。
 // 刻意不快取任何 API 回應——這個 App 的核心價值就是資料要即時，離線同步不在規劃範圍內。
-const CACHE = "oss-radar-shell-v6";
+const CACHE = "oss-radar-shell-v7";
 const SHELL = ["/", "/manifest.json", "/icon.svg"];
 
 // 安裝階段：把 App 外殼需要的檔案全部快取起來，並立即跳過等待（skipWaiting）
@@ -35,16 +35,18 @@ self.addEventListener("fetch", (event) => {
 });
 
 async function navigate(request) {
+  // 依路徑分開存（不含查詢參數）：站上不只一個頁面，全存成 "/" 會讓離線首頁被別頁換掉。
+  const path = new URL(request.url).pathname;
   try {
     const response = await fetch(request);
     if (response.ok) {
-      // 順手更新離線用的首頁（不管網址帶什麼參數，都存成 "/"）。
+      // 順手更新這個頁面的離線版本。
       const cache = await caches.open(CACHE);
-      await cache.put("/", response.clone());
+      await cache.put(path, response.clone());
     }
     return response;
   } catch (error) {
-    const cached = await caches.match("/");
+    const cached = (await caches.match(path)) || (await caches.match("/"));
     if (cached) return cached;
     throw error;
   }

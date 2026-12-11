@@ -10,6 +10,15 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
+  build: {
+    // 兩個入口：正式 App 和新版介面原型（假資料）。
+    rolldownOptions: {
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        prototype: fileURLToPath(new URL('./prototype.html', import.meta.url)),
+      },
+    },
+  },
   server: {
     host: true, // 同時監聽區域網路（LAN），這樣才能用手機開啟開發中的頁面
     port: 5173,

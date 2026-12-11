@@ -71,3 +71,12 @@ test("示範喚醒會出現說明與骨架畫面，之後恢復", async ({ page 
   await expect(page.getByLabel("載入中")).toBeVisible();
   await expect(page.getByRole("button", { name: "加入深讀" }).first()).toBeVisible({ timeout: 8000 });
 });
+
+test("連點返回只關閱讀頁，不會離開網站", async ({ page }) => {
+  await nav(page, "深讀").click();
+  await panel(page, "深讀").getByRole("button", { name: /有限預算下的代理記憶/ }).click();
+  await page.getByRole("button", { name: "返回", exact: true }).dblclick();
+  await page.waitForTimeout(500);
+  await expect(page).toHaveURL(/prototype\.html$/);
+  await expect(panel(page, "深讀")).toBeVisible();
+});

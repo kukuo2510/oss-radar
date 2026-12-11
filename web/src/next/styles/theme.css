@@ -1,0 +1,45 @@
+/* 原型專用樣式入口。只有 prototype.html 會載入，現有 App 不受 preflight 影響。 */
+@import "tailwindcss" source("../");
+@import "tw-animate-css";
+/* 沿用現有的「研究筆記本」變數（含跟隨系統的深色模式），放進 base 層讓工具類別能蓋過它。 */
+@import "../../index.css" layer(base);
+
+/* 把 shadcn 的語意顏色對應到筆記本變數。
+   注意：shadcn 的 accent 是「滑過時的底色」，筆記本的 --accent 是琥珀色，所以琥珀另外取名 amber。 */
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--on-primary);
+  --color-secondary: var(--tint);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--tint);
+  --color-muted-foreground: var(--ink-2);
+  --color-accent: var(--tint);
+  --color-accent-foreground: var(--ink);
+  --color-amber: var(--accent);
+  --color-destructive: var(--danger);
+  --color-border: var(--line);
+  --color-input: var(--line-strong);
+  --color-ring: var(--primary);
+
+  --font-sans: var(--font-ui);
+  --font-heading: var(--font-cjk-heading);
+  --font-serif: var(--font-read);
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+}

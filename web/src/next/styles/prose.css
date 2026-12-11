@@ -1,0 +1,85 @@
+/* 閱讀頁：自己的主題切換與長文排版。 */
+
+/* 手動選主題時覆寫筆記本變數（"auto" 不覆寫，跟隨系統）。 */
+[data-theme="light"] {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --tint: #f4f6f9;
+  --ink: #0f172a;
+  --ink-2: #475569;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+  --primary: #1e3a5f;
+  --on-primary: #ffffff;
+  --accent: #a16207;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #0b1220;
+  --surface: #0e1726;
+  --tint: #16233a;
+  --ink: #e5eaf2;
+  --ink-2: #a3b1c6;
+  --line: #24324a;
+  --line-strong: #34465f;
+  --primary: #9cc0ea;
+  --on-primary: #0e1726;
+  --accent: #e3a857;
+  color-scheme: dark;
+}
+
+[data-theme="soft"] {
+  --bg: #f3f1ec;
+  --surface: #f3f1ec;
+  --tint: #e9e5dc;
+  --ink: #26241f;
+  --ink-2: #5e594f;
+  --line: #ded9ce;
+  --line-strong: #cbc5b7;
+  --primary: #2c4a6e;
+  --on-primary: #ffffff;
+  --accent: #8a5a0b;
+  color-scheme: light;
+}
+
+.paper-prose {
+  overflow-wrap: anywhere;
+}
+
+.paper-prose h2 {
+  margin: 1.8em 0 0.8em;
+  font-family: var(--font-read);
+  font-size: calc(var(--read-size) + 3px);
+  line-height: 1.5;
+}
+
+.paper-block {
+  margin: 0 -8px 1.4em;
+  padding: 4px 8px;
+  border-radius: 8px;
+  transition: background-color 0.4s ease;
+}
+
+.paper-block .zh {
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: var(--read-size);
+  line-height: 1.95;
+  text-wrap: pretty;
+}
+
+.paper-block .en {
+  margin: 0.5em 0 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--line);
+  font-family: var(--font-latin-serif);
+  font-size: calc(var(--read-size) - 3px);
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+/* 從四格整理跳過來時短暫高亮；用底色而不是動畫，減少動態效果時一樣看得到。 */
+.paper-block[data-highlight="true"] {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}

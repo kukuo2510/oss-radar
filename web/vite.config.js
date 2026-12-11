@@ -1,9 +1,15 @@
+import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 
 // 設定文件：https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  // Tailwind 只處理有 @import "tailwindcss" 的樣式檔（目前只有 src/next 的原型），現有頁面不受影響。
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
   server: {
     host: true, // 同時監聽區域網路（LAN），這樣才能用手機開啟開發中的頁面
     port: 5173,

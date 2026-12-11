@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "new-york",
+  "rsc": false,
+  "tsx": false,
+  "tailwind": {
+    "config": "",
+    "css": "src/next/styles/theme.css",
+    "baseColor": "slate",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "iconLibrary": "lucide",
+  "aliases": {
+    "components": "@/next/components",
+    "ui": "@/next/components/ui",
+    "utils": "@/next/lib/utils",
+    "lib": "@/next/lib",
+    "hooks": "@/next/hooks"
+  }
+}

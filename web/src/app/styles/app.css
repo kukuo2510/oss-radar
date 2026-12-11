@@ -1,0 +1,4 @@
+/* 新版正式版的樣式入口。沿用原型的 theme（含 Tailwind preflight、筆記本變數、深色模式跟隨系統）。 */
+@import "../../next/styles/theme.css";
+/* theme.css 只掃描 src/next（重用的共用元件在那裡），這裡再加上 src/app。 */
+@source "../";

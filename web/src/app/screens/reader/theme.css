@@ -1,0 +1,47 @@
+/* 手動選閱讀主題時覆寫筆記本變數（"auto" 不覆寫，跟隨系統）。
+   和 src/next/styles/prose.css 同一組值，另外補上 --danger，錯誤文字才不會沿用系統那一套。
+   shadcn 的顏色都指向這些變數，所以掛在 data-theme 底下的元件（含設定面板）會一起換色。 */
+[data-theme="light"] {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --tint: #f4f6f9;
+  --ink: #0f172a;
+  --ink-2: #475569;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+  --primary: #1e3a5f;
+  --on-primary: #ffffff;
+  --accent: #a16207;
+  --danger: #b42318;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #0b1220;
+  --surface: #0e1726;
+  --tint: #16233a;
+  --ink: #e5eaf2;
+  --ink-2: #a3b1c6;
+  --line: #24324a;
+  --line-strong: #34465f;
+  --primary: #9cc0ea;
+  --on-primary: #0e1726;
+  --accent: #e3a857;
+  --danger: #f97066;
+  color-scheme: dark;
+}
+
+[data-theme="soft"] {
+  --bg: #f3f1ec;
+  --surface: #f3f1ec;
+  --tint: #e9e5dc;
+  --ink: #26241f;
+  --ink-2: #5e594f;
+  --line: #ded9ce;
+  --line-strong: #cbc5b7;
+  --primary: #2c4a6e;
+  --on-primary: #ffffff;
+  --accent: #8a5a0b;
+  --danger: #b42318;
+  color-scheme: light;
+}

@@ -1,0 +1,306 @@
+/* 內文區塊的排版（改自舊版 Reading.css）。字級跟著根節點的 --read-size。
+   寫成一般 CSS：Tailwind preflight 在 base 層，這裡的規則會蓋過它。 */
+.r-article {
+  overflow-wrap: anywhere;
+}
+
+.r-title-en {
+  margin: 0;
+  font-family: var(--font-latin-serif);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.r-credit-title {
+  font-family: var(--font-latin-serif);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+/* ---------- 重點整理 ---------- */
+
+.r-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--tint);
+}
+
+.r-summary-line {
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: calc(var(--read-size, 18px) - 1px);
+  line-height: 1.7;
+  font-weight: 700;
+}
+
+.r-summary-points {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 1.3em;
+  list-style: decimal;
+  font-family: var(--font-read);
+  font-size: calc(var(--read-size, 18px) - 3px);
+  line-height: 1.7;
+}
+
+.r-summary-points button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  padding: 2px 0;
+  text-align: left;
+}
+
+.r-summary-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--primary);
+}
+
+/* 被重點引用的原文段落：左側琥珀色線＋「重點 2」標籤 */
+.r-keyblock {
+  position: relative;
+  margin-left: -15px;
+  padding-left: 12px;
+  border-left: 3px solid var(--accent);
+}
+
+.r-keytag {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.r-flash {
+  animation: r-flash 1.6s ease-out;
+}
+
+@keyframes r-flash {
+  from {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+/* ---------- 段落 ---------- */
+
+.r-zh,
+.r-en-only {
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: var(--read-size, 18px);
+  line-height: 1.85;
+  letter-spacing: 0.3px;
+  color: var(--ink);
+}
+
+.r-en-only {
+  font-family: var(--font-latin-serif);
+  line-height: 1.7;
+  letter-spacing: 0;
+}
+
+.r-block {
+  display: block;
+}
+
+.r-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.r-toggle {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+  text-align: left;
+}
+
+.r-en {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--tint);
+  font-family: var(--font-latin-serif);
+  font-size: calc(var(--read-size, 18px) - 3px);
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+:is(h2, h3, h4):is(.r-zh, .r-en-only) {
+  margin-top: 8px;
+  font-family: var(--font-cjk-heading);
+  font-size: var(--read-size, 18px);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+h2:is(.r-zh, .r-en-only) {
+  font-size: calc(var(--read-size, 18px) + 2px);
+}
+
+.r-quote {
+  padding-left: 14px;
+  border-left: 3px solid var(--line);
+}
+
+.r-badge {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.r-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.4em;
+  list-style: disc;
+}
+
+ol.r-list {
+  list-style: decimal;
+}
+
+/* ---------- 圖、表、公式、程式碼 ---------- */
+
+.r-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.r-figure img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  background: var(--tint);
+}
+
+.r-figure figcaption :is(.r-zh, .r-en-only) {
+  font-size: calc(var(--read-size, 18px) - 3px);
+  color: var(--ink-2);
+}
+
+.r-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.r-table-wrap table {
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.r-table-wrap td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.r-math {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--tint);
+}
+
+.r-math code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  white-space: pre;
+}
+
+.r-math-label {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.r-code {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--tint);
+}
+
+.r-code figcaption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--accent);
+}
+
+.r-code-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.r-code-note {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.r-code pre {
+  margin: 0;
+  max-height: 420px;
+  overflow: auto;
+  padding: 14px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.r-embed {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--primary);
+  font-size: 14px;
+}
+
+.r-divider {
+  width: 100%;
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}

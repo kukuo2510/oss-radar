@@ -3,27 +3,76 @@
 //   id                       文章 id（App 以它當 key，換文章會重新掛載）。
 //   onBack(): void           返回清單。連點防護與 history 都在外殼，這裡直接呼叫即可。
 //   onProgressSaved(): void  進度 PATCH 成功後呼叫，讓清單重新載入。
-// 進度：1500ms 防抖；按返回時先送出未送的進度再呼叫 onBack，系統返回造成的卸載也要送。
-// 版面：自己的根節點要蓋滿畫面（fixed inset-0、不透明底色）；<main> 當唯一的捲動容器。
-// 要離場動畫就讓根節點是 motion 元件並給 exit（外殼已包 AnimatePresence）。
-// Radix 的 Sheet 等 portal 掛在 body 底下，不在 data-theme 範圍內，要指定 container 或另外處理。
-// data-theme 的變數覆寫在 src/next/styles/prose.css，app.css 沒有載入；要用就在本畫面 import（或複製到 screens/reader/）。
-// 子元件放在 screens/reader/。
-import { ArrowLeft } from "lucide-react";
-import { Button } from "@/next/components/ui/button";
+// 進度：1500ms 防抖；按返回時先送出未送的進度再呼叫 onBack，系統返回造成的卸載也會送。
+// 子元件、進度邏輯與樣式放在 screens/reader/。
+import { useState } from "react";
+import { motion } from "motion/react";
+import { MODES, loadSettings, saveSettings } from "../../components/reader/readerSettings";
+import ArticleBody from "./reader/ArticleBody";
+import ArticleMeta from "./reader/ArticleMeta";
+import Credit from "./reader/Credit";
+import ReaderHeader from "./reader/ReaderHeader";
+import SegmentedButtons from "./reader/SegmentedButtons";
+import SummaryList from "./reader/SummaryList";
+import useReading from "./reader/useReading";
+import useReadingProgress from "./reader/useReadingProgress";
+import "./reader/theme.css";
+import "./reader/prose.css";
 
-export default function ReaderScreen({ id, onBack }) {
+function StateMessage({ error, children }) {
   return (
-    <div className="fixed inset-0 z-10 flex flex-col bg-background">
-      <header className="mx-auto w-full max-w-[560px] px-2 pt-[calc(8px+env(safe-area-inset-top,0px))]">
-        <Button variant="ghost" className="size-11" aria-label="返回深讀清單" onClick={onBack}>
-          <ArrowLeft aria-hidden="true" />
-        </Button>
-      </header>
-      <main className="mx-auto w-full max-w-[560px] flex-1 overflow-y-auto px-4">
-        <h1 className="font-heading text-[26px] font-bold">閱讀</h1>
-        <p className="text-sm text-muted-foreground">文章 {id} 的閱讀畫面還在搬遷中。</p>
+    <p className={`m-0 px-5 py-10 text-center text-sm ${error ? "text-destructive" : "text-muted-foreground"}`}>
+      {children}
+    </p>
+  );
+}
+
+export default function ReaderScreen({ id, onBack, onProgressSaved }) {
+  const { item, error } = useReading(id);
+  const [settings, setSettings] = useState(loadSettings);
+  const { ref, progress, onScroll, flush, jumpTo } = useReadingProgress(id, item, onProgressSaved);
+  const doc = item?.doc;
+  const translation = item?.translation;
+
+  function update(patch) {
+    const next = { ...settings, ...patch };
+    setSettings(next);
+    saveSettings(next);
+  }
+
+  function back() {
+    flush();
+    onBack();
+  }
+
+  return (
+    <motion.div
+      data-theme={settings.theme}
+      style={{ "--read-size": `${settings.fontSize}px` }}
+      initial={{ opacity: 0, x: 32 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: 32 }}
+      transition={{ duration: 0.22, ease: "easeOut" }}
+      className="fixed inset-0 z-40 mx-auto flex max-w-[720px] flex-col bg-card text-foreground"
+    >
+      <ReaderHeader item={item} progress={progress} settings={settings} onSettings={update} onBack={back} />
+
+      <main ref={ref} onScroll={onScroll} className="flex-1 overflow-x-hidden overflow-y-auto">
+        {error && <StateMessage error>載入失敗：{error}</StateMessage>}
+        {!item && !error && <StateMessage>載入中…</StateMessage>}
+        {item && !doc && <StateMessage>這篇還在處理中，翻譯完成後就能閱讀。</StateMessage>}
+
+        {doc && (
+          <article className="r-article flex flex-col gap-[18px] px-[22px] pt-[22px] pb-[calc(40px+env(safe-area-inset-bottom,0px))]">
+            <ArticleMeta doc={doc} translation={translation} />
+            <SummaryList summary={translation?.summary} onJump={jumpTo} />
+            <SegmentedButtons label="閱讀模式" options={MODES} value={settings.mode} onChange={(mode) => update({ mode })} />
+            {settings.mode === "zh" && <p className="-mt-2 mb-0 text-xs text-muted-foreground">點任一段落可展開該段原文。</p>}
+            <ArticleBody blocks={doc.blocks || []} translation={translation} mode={settings.mode} />
+            <Credit doc={doc} translation={translation} />
+          </article>
+        )}
       </main>
-    </div>
+    </motion.div>
   );
 }

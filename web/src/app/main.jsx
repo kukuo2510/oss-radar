@@ -1,4 +1,4 @@
-// 新版正式版的入口（目前是 app.html；搬遷完成後 index.html 改指到這裡）。
+// 正式版入口。
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";

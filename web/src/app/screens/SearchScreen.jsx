@@ -1,17 +1,49 @@
 // 搜尋（舊版 components/Search.jsx）。資料直接呼叫 src/api.js。
 // props:
-//   active: boolean  這個分頁目前看得到（沒被切走、沒被閱讀頁蓋住）。
+//   active: boolean  這個分頁目前看得到（沒被切走、沒被閱讀頁蓋住）。目前用不到：切回來保留上次結果。
 // 外層 TabPanel 就是捲動容器，這裡不要再包捲動區，也不要用 <main>（整個 App 只有閱讀頁有 main）。
-// 第一次切到這個分頁才掛載，之後切走不卸載（狀態會保留）。子元件放在 screens/search/。
-// 可用的共用件：../components/CardFrame、ScreenTitle；@/next/components/FeedSkeleton（骨架）、WakingNotice（喚醒提示，
-// 搭配 ../../useSlow.js 的 4 秒判斷）。
+import { useState } from "react";
+import FeedSkeleton from "@/next/components/FeedSkeleton";
+import { search } from "../../api";
+import ItemList from "../components/ItemList";
 import ScreenTitle from "../components/ScreenTitle";
+import StateMessage from "../components/StateMessage";
+import SearchForm from "./search/SearchForm";
 
 export default function SearchScreen() {
+  const [q, setQ] = useState("");
+  const [results, setResults] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [searched, setSearched] = useState(false);
+
+  function runSearch() {
+    if (!q.trim()) return;
+    setLoading(true);
+    setSearched(true);
+    search(q, 20)
+      .then(setResults)
+      .finally(() => setLoading(false));
+  }
+
   return (
     <>
       <ScreenTitle title="搜尋" />
-      <p className="m-0 px-4 text-sm text-muted-foreground">這個畫面還在搬遷中。</p>
+      <div className="flex flex-col gap-3 px-4 pb-8">
+        <SearchForm value={q} onChange={setQ} onSubmit={runSearch} />
+        <p className="m-0 text-xs text-muted-foreground">語意搜尋：比對意思而不是字面，論文、專案、模型一起找。</p>
+
+        {loading && (
+          <>
+            <p role="status" className="m-0 text-center text-sm text-muted-foreground">
+              搜尋中…
+            </p>
+            <FeedSkeleton />
+          </>
+        )}
+        {!loading && searched && results.length === 0 && <StateMessage>找不到相關項目</StateMessage>}
+
+        <ItemList items={results} />
+      </div>
     </>
   );
 }

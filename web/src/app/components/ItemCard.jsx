@@ -1,0 +1,68 @@
+import { ThumbsUp, X } from "lucide-react";
+import { Button } from "@/next/components/ui/button";
+import CardFrame from "./CardFrame";
+import formatMetric from "./formatMetric";
+import SourceBadge from "./SourceBadge";
+import SourceLink from "./SourceLink";
+
+// 專案名稱可以任意斷行；文章標題是一般句子，不能從單字中間切開；論文標題用襯線字。
+function titleStyle(source) {
+  if (source === "arxiv") return "font-[family-name:var(--font-latin-serif)] font-medium break-words";
+  if (source === "hackernews") return "font-semibold break-words";
+  return "font-semibold break-all";
+}
+
+// 項目卡片（今日、探索、搜尋共用）。compact 不顯示說明與推薦理由；有給 onLike／onSkip 才出現按鈕。
+export default function ItemCard({ item, compact = false, liked = false, onLike, onSkip }) {
+  const metric = formatMetric(item.source, item.metric);
+  const showMatch = item.basis === "personalized" && item.score != null;
+
+  return (
+    <CardFrame className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        <SourceBadge source={item.source} />
+        {metric && <span className="font-mono">{metric}</span>}
+        {showMatch && <span className="ml-auto font-mono font-medium text-amber">契合 {Math.round(item.score * 100)}%</span>}
+      </div>
+
+      <h3 className={`m-0 leading-snug ${compact ? "text-base" : "text-[17px]"} ${titleStyle(item.source)}`}>
+        {item.title}
+      </h3>
+      <SourceLink url={item.url} />
+
+      {!compact && item.description && item.description !== item.title && (
+        <p className="m-0 line-clamp-3 font-[family-name:var(--font-latin-serif)] text-sm text-muted-foreground">
+          {item.description}
+        </p>
+      )}
+
+      {!compact && item.narration && (
+        <div className="border-l-2 border-amber pl-3">
+          <span className="text-xs font-semibold tracking-wide text-primary">推薦理由</span>
+          <p className="m-0 font-serif text-sm leading-7">{item.narration}</p>
+        </div>
+      )}
+
+      {(onLike || onSkip) && (
+        <div className="mt-1 flex gap-2">
+          {onLike && (
+            <Button
+              variant={liked ? "default" : "outline"}
+              className="size-11"
+              aria-label="讚"
+              aria-pressed={liked}
+              onClick={onLike}
+            >
+              <ThumbsUp aria-hidden="true" />
+            </Button>
+          )}
+          {onSkip && (
+            <Button variant="outline" className="size-11" aria-label="略過" onClick={onSkip}>
+              <X aria-hidden="true" />
+            </Button>
+          )}
+        </div>
+      )}
+    </CardFrame>
+  );
+}

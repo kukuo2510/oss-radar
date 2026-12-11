@@ -9,13 +9,70 @@
 // 第一次切到這個分頁才掛載，之後切走不卸載（狀態會保留）。子元件放在 screens/reading-list/。
 // 可用的共用件：../components/CardFrame、ScreenTitle；@/next/components/FeedSkeleton（骨架）、WakingNotice（喚醒提示，
 // 搭配 ../../useSlow.js 的 4 秒判斷）。
+import { useState } from "react";
+import FeedSkeleton from "@/next/components/FeedSkeleton";
+import WakingNotice from "@/next/components/WakingNotice";
+import { deleteReading, retryReading } from "../../api";
+import useSlow from "../../useSlow";
 import ScreenTitle from "../components/ScreenTitle";
+import AddUrlForm from "./reading-list/AddUrlForm";
+import ReadingCard from "./reading-list/ReadingCard";
+import StatusTabs from "./reading-list/StatusTabs";
+import WorkerStatus from "./reading-list/WorkerStatus";
+import { STATES, stateOf } from "./reading-list/readingStatus";
+import useReadingList from "./reading-list/useReadingList";
 
-export default function ReadingListScreen() {
+export default function ReadingListScreen({ active, listVersion, onOpen }) {
+  const { items, worker, loading, error, load, act } = useReadingList(active, listVersion);
+  const [state, setState] = useState("unread");
+  const slow = useSlow(loading);
+
+  const visible = items.filter((it) => stateOf(it) === state);
+  const options = STATES.map((s) => ({ ...s, count: items.filter((it) => stateOf(it) === s.key).length }));
+
+  // 加入成功後切到「處理中」看進度。
+  function added() {
+    setState("working");
+    load();
+  }
+
   return (
     <>
       <ScreenTitle title="深讀" />
-      <p className="m-0 px-4 text-sm text-muted-foreground">這個畫面還在搬遷中。</p>
+      <div className="flex flex-col gap-3 px-4 pb-8">
+        <AddUrlForm onAdded={added} />
+        <WorkerStatus worker={worker} />
+        <StatusTabs options={options} value={state} onChange={setState} />
+
+        {loading && (
+          <>
+            {slow && <WakingNotice />}
+            <p className="m-0 text-center text-sm text-muted-foreground">載入中…</p>
+            <FeedSkeleton />
+          </>
+        )}
+        {error && (
+          <p role="alert" className="m-0 text-center text-sm text-destructive">
+            {error}
+          </p>
+        )}
+        {!loading && visible.length === 0 && (
+          <p className="py-10 text-center text-sm text-muted-foreground">{STATES.find((s) => s.key === state).empty}</p>
+        )}
+        {visible.map((it) => (
+          <ReadingCard
+            key={it.id}
+            item={it}
+            onOpen={onOpen}
+            onRetry={(id) => act(retryReading, id)}
+            onRemove={(id) => act(deleteReading, id)}
+          />
+        ))}
+
+        <p className="m-0 pt-2 text-center text-xs text-muted-foreground">
+          在 X App 按「分享」並選 OSS Radar，就能把文章丟進來。雲端翻譯站每小時會自動抓全文並翻譯。
+        </p>
+      </div>
     </>
   );
 }

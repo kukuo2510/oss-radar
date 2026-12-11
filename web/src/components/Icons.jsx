@@ -75,6 +75,13 @@ export const PaperIcon = (p) => (
   </Svg>
 );
 
+export const ArticleIcon = (p) => (
+  <Svg size={13} strokeWidth={2} {...p}>
+    <rect width="18" height="18" x="3" y="3" rx="2" />
+    <path d="M7 8h10M7 12h10M7 16h6" />
+  </Svg>
+);
+
 export const ModelIcon = (p) => (
   <Svg size={13} strokeWidth={2} {...p}>
     <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />

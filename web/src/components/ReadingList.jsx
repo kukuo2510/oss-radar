@@ -142,8 +142,8 @@ export default function ReadingList({ onOpen, refreshKey }) {
           <strong>{worker?.online ? "翻譯站在線" : "翻譯站離線"}</strong>
           <span>
             {worker?.last_seen
-              ? `你的電腦 · ${worker.model} · ${timeAgo(worker.last_seen)}回報`
-              : "還沒有回報過，請在電腦上執行 reader_worker.py"}
+              ? `雲端 · ${worker.model} · ${timeAgo(worker.last_seen)}回報`
+              : "還沒有回報過，雲端翻譯站每小時執行一次"}
           </span>
         </div>
         <span className={`dot ${worker?.online ? "dot-on" : ""}`} aria-hidden="true" />
@@ -223,7 +223,7 @@ export default function ReadingList({ onOpen, refreshKey }) {
         })}
       </div>
 
-      <p className="share-hint">在 X App 按「分享」並選 OSS Radar，就能把文章丟進來。電腦開著時會自動抓全文並翻譯。</p>
+      <p className="share-hint">在 X App 按「分享」並選 OSS Radar，就能把文章丟進來。雲端翻譯站每小時會自動抓全文並翻譯。</p>
     </div>
   );
 }

@@ -44,7 +44,7 @@ export default function App() {
     if (!shared) return;
     window.history.replaceState(null, "", "/");
     addReading(shared)
-      .then(() => setToast("已加入深讀清單，電腦開著時會自動翻譯"))
+      .then(() => setToast("已加入深讀清單，雲端翻譯站每小時處理一次"))
       .catch((e) => setToast(`沒有加入：${e.message}`))
       .finally(() => setListVersion((v) => v + 1));
   }, []);

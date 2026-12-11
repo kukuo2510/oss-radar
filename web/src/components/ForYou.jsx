@@ -7,9 +7,19 @@ const FILTERS = [
   { key: "paper", label: "論文" },
   { key: "repo", label: "專案" },
   { key: "model", label: "模型" },
+  { key: "article", label: "文章" },
 ];
 
 const isModel = (it) => it.source === "huggingface_models" || it.source === "huggingface_datasets";
+
+// 每個篩選鍵對應的判斷式；新增來源時兩邊（FILTERS 與這裡）一起加。
+const MATCHES = {
+  all: () => true,
+  paper: (it) => it.source === "arxiv",
+  repo: (it) => it.source === "github",
+  model: isModel,
+  article: (it) => it.source === "hackernews",
+};
 
 export default function ForYou() {
   const [recs, setRecs] = useState([]);
@@ -64,9 +74,7 @@ export default function ForYou() {
       </div>
     );
 
-  const visibleRecs = recs.filter((it) =>
-    filter === "all" ? true : filter === "paper" ? it.source === "arxiv" : filter === "repo" ? it.source === "github" : isModel(it)
-  );
+  const visibleRecs = recs.filter(MATCHES[filter]);
   const showPapers = filter === "all" || filter === "paper";
   const showModels = filter === "all" || filter === "model";
 

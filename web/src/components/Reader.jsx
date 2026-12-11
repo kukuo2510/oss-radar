@@ -150,7 +150,7 @@ export default function Reader({ id, onBack }) {
               {tr?.title_zh && <p className="reader-title-en">{doc.title}</p>}
               <div className="chips">
                 <span>約 {minutes} 分鐘</span>
-                {tr?.model && <span>本機翻譯 · {tr.model}</span>}
+                {tr?.model && <span>機器翻譯 · {tr.model}</span>}
                 {tr?.glossary && <span>術語表 {tr.glossary.length} 條</span>}
               </div>
               {doc.warnings?.map((w) => (
@@ -200,7 +200,7 @@ export default function Reader({ id, onBack }) {
                 </a>
               )}
               <span className="credit-note">
-                翻譯由本機模型產生、僅供個人閱讀，可能有誤（{okCount}/{total} 段通過自動檢查）；著作權屬原作者。
+                翻譯由 AI 模型產生、僅供個人閱讀，可能有誤（{okCount}/{total} 段通過自動檢查）；著作權屬原作者。
               </span>
             </aside>
           </article>

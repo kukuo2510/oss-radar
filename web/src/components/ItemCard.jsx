@@ -1,10 +1,11 @@
 import SourceBadge from "./SourceBadge";
 import { CloseIcon, ExternalIcon, ThumbUpIcon } from "./Icons";
 
-// GitHub 是星數、Hugging Face 是下載次數；一萬以上用「萬」顯示，比較符合中文的讀法。
+// GitHub 是星數、Hacker News 是分數、Hugging Face 是下載次數；一萬以上用「萬」顯示，比較符合中文的讀法。
 function formatMetric(source, metric) {
   if (metric == null) return null;
   const n = metric >= 10000 ? `${Math.round(metric / 10000).toLocaleString()} 萬` : metric.toLocaleString();
+  if (source === "hackernews") return `▲ ${n} 分`;
   return source === "github" ? `★ ${n}` : `↓ ${n}`;
 }
 
@@ -16,6 +17,8 @@ function displayUrl(url) {
 export default function ItemCard({ item, compact = false, liked = false, onLike, onSkip }) {
   const metric = formatMetric(item.source, item.metric);
   const isPaper = item.source === "arxiv";
+  // 專案名稱可以任意斷行；文章標題是一般句子，不能從單字中間切開，所以不套 title-repo。
+  const titleClass = isPaper ? "title-paper" : item.source === "hackernews" ? undefined : "title-repo";
   const showMatch = item.basis === "personalized" && item.score != null;
 
   return (
@@ -26,7 +29,7 @@ export default function ItemCard({ item, compact = false, liked = false, onLike,
         {showMatch && <span className="match mono">契合 {Math.round(item.score * 100)}%</span>}
       </div>
 
-      <h3 className={isPaper ? "title-paper" : "title-repo"}>{item.title}</h3>
+      <h3 className={titleClass}>{item.title}</h3>
       <a className="source-link" href={item.url} target="_blank" rel="noreferrer">
         {displayUrl(item.url)}
         <ExternalIcon />

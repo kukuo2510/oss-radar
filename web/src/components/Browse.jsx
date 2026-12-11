@@ -1,78 +1,31 @@
-import { useEffect, useState } from "react";
-import { getItems, getTags } from "../api";
-import ItemCard from "./ItemCard";
+import { useState } from "react";
+import BrowseAll from "./BrowseAll";
+import Topics from "./Topics";
 
-const SOURCES = [
-  { value: "", label: "全部" },
-  { value: "arxiv", label: "論文" },
-  { value: "github", label: "專案" },
-  { value: "huggingface_models", label: "模型" },
-  { value: "huggingface_datasets", label: "資料集" },
+const VIEWS = [
+  { key: "all", label: "全部" },
+  { key: "topics", label: "我的領域" },
 ];
 
 export default function Browse() {
-  const [tags, setTags] = useState([]);
-  const [source, setSource] = useState("");
-  const [tag, setTag] = useState("");
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    getTags().then(setTags).catch(() => {});
-  }, []);
-
-  useEffect(() => {
-    setLoading(true);
-    getItems({ source: source || undefined, tag: tag || undefined, limit: 30 })
-      .then(setItems)
-      .finally(() => setLoading(false));
-  }, [source, tag]);
+  const [view, setView] = useState("all");
 
   return (
     <div className="browse">
-      <div className="chip-row" role="group" aria-label="來源篩選">
-        {SOURCES.map((s) => (
+      <div className="tabbar segmented" role="tablist" aria-label="探索範圍">
+        {VIEWS.map((v) => (
           <button
-            key={s.value}
-            className={`chip ${source === s.value ? "chip-active" : ""}`}
-            aria-pressed={source === s.value}
-            onClick={() => setSource(s.value)}
+            key={v.key}
+            role="tab"
+            aria-selected={view === v.key}
+            className={`tab ${view === v.key ? "tab-active" : ""}`}
+            onClick={() => setView(v.key)}
           >
-            {s.label}
+            {v.label}
           </button>
         ))}
       </div>
-      <div className="chip-row scroll" role="group" aria-label="主題篩選">
-        <button
-          className={`chip chip-sm ${tag === "" ? "chip-active" : ""}`}
-          aria-pressed={tag === ""}
-          onClick={() => setTag("")}
-        >
-          全部主題
-        </button>
-        {tags.map((t) => (
-          <button
-            key={t.tag}
-            className={`chip chip-sm ${tag === t.tag ? "chip-active" : ""}`}
-            aria-pressed={tag === t.tag}
-            onClick={() => setTag(t.tag)}
-          >
-            {t.tag} <span className="mono">{t.count}</span>
-          </button>
-        ))}
-      </div>
-
-      {loading ? (
-        <div className="state-msg">載入中…</div>
-      ) : items.length === 0 ? (
-        <div className="state-msg">沒有符合的項目</div>
-      ) : (
-        <div className="item-list">
-          {items.map((item) => (
-            <ItemCard key={`${item.source}:${item.source_id}`} item={item} compact />
-          ))}
-        </div>
-      )}
+      {view === "all" ? <BrowseAll /> : <Topics />}
     </div>
   );
 }

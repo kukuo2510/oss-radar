@@ -61,7 +61,8 @@ async function send(method, path, body) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.detail || `${path} -> ${res.status}`);
+  // 422 之類的 detail 是陣列，直接顯示會變成 [object Object]，只有字串才拿來用。
+  if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : `${path} -> ${res.status}`);
   return data;
 }
 
@@ -92,4 +93,32 @@ export function retryReading(id) {
 
 export function deleteReading(id) {
   return send("DELETE", `/reading/${id}`);
+}
+
+// ---------------- 我的領域 ----------------
+// 全部走 send()（GET 也是），4xx 時才拿得到後端給的錯誤說明。
+
+export function getTopics() {
+  return send("GET", "/topics");
+}
+
+export function getTopicPresets() {
+  return send("GET", "/topics/presets");
+}
+
+export function getTopicItems(id) {
+  return send("GET", `/topics/${id}/items`);
+}
+
+// 新增主題並立刻搜尋一次；回傳 { topic, items, errors, cooldown }。
+export function addTopic(query, label) {
+  return send("POST", "/topics", { query, label });
+}
+
+export function searchTopic(id) {
+  return send("POST", `/topics/${id}/search`);
+}
+
+export function deleteTopic(id) {
+  return send("DELETE", `/topics/${id}`);
 }

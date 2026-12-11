@@ -388,3 +388,44 @@
   font-size: 13px;
   color: var(--ink-2);
 }
+
+/* ---------- 我的領域 ---------- */
+
+.tabbar.segmented {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 14px;
+}
+
+.btn:disabled,
+.chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.topic-hint {
+  margin: 0 4px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.topics .chip-row {
+  margin-bottom: 0;
+}
+
+.topic-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.topic-delete {
+  color: var(--danger);
+}
+
+.topic-notice {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--tint);
+  font-size: 13px;
+  color: var(--accent);
+}

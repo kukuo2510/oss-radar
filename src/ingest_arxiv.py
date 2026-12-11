@@ -13,15 +13,19 @@ ARXIV_API_URL = "http://export.arxiv.org/api/query"
 DEFAULT_CATEGORIES = ["cs.CL", "cs.LG", "cs.AI"]
 
 
-def fetch_arxiv(category: str, max_results: int = 50) -> list[dict]:
-    """呼叫 arXiv API 抓取單一分類下最新的論文，轉換成統一格式的項目清單。"""
+def fetch_arxiv(category: str | None, max_results: int = 50, *, search_query: str | None = None,
+                sort_by: str = "submittedDate", timeout: float = 30) -> list[dict]:
+    """呼叫 arXiv API 抓取單一分類下最新的論文，轉換成統一格式的項目清單。
+
+    給訂閱領域用的參數：search_query 取代預設的 cat: 查詢；category 傳 None 代表用論文自己的主分類。
+    """
     params = {
-        "search_query": f"cat:{category}",
-        "sortBy": "submittedDate",
+        "search_query": search_query or f"cat:{category}",
+        "sortBy": sort_by,
         "sortOrder": "descending",
         "max_results": max_results,
     }
-    resp = requests.get(ARXIV_API_URL, params=params, timeout=30)
+    resp = requests.get(ARXIV_API_URL, params=params, timeout=timeout)
     resp.raise_for_status()
 
     # arXiv API 回傳的是 Atom feed 格式，用 feedparser 解析成好操作的物件。
@@ -43,13 +47,20 @@ def fetch_arxiv(category: str, max_results: int = 50) -> list[dict]:
                 "description": " ".join(entry.summary.split()),
                 "url": entry.link,
                 "author": ", ".join(a.name for a in entry.authors),
-                "category": category,
+                "category": category or _primary_category(entry),
                 "metric": None,  # arXiv 本身沒有內建的熱門度指標（不像 GitHub star 數）
                 "published_at": entry.published,
                 "fetched_at": fetched_at,
             }
         )
     return items
+
+
+def _primary_category(entry) -> str:
+    """取論文的主分類代碼（例如 cs.CV）；feed 沒給主分類時退回第一個分類標籤。"""
+    primary = entry.get("arxiv_primary_category") or {}
+    tags = entry.get("tags") or [{}]
+    return primary.get("term") or tags[0].get("term") or ""
 
 
 def main() -> None:

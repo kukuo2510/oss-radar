@@ -42,6 +42,7 @@ from api_reading import (  # noqa: F401
     router as reading_router,
     update_reading,
 )
+from api_topics import router as topics_router
 from db import init_db
 
 app = FastAPI(title="OSS Radar API")
@@ -67,3 +68,5 @@ def on_startup() -> None:
 app.include_router(items_router)
 app.include_router(reading_router)
 app.include_router(admin_router)
+# /topics/presets 要在 /topics/{topic_id} 的路由之前（api_topics 內已照此排列）。
+app.include_router(topics_router)

@@ -45,13 +45,18 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Embed, classify, score trend (on the runner, against Neon)
+      # ingest_topics runs first so the new items get embedded in the same run. Its
+      # failure must not block the steps after it. These logs are public: it prints
+      # only topic ids and counts here.
+      - name: Fetch topics, embed, classify, score trend (on the runner, against Neon)
         working-directory: src
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GITHUB_TOKEN: ${{ github.token }}
           EMBED_MAX_ITEMS: "100000"
           EMBED_THREADS: "2"
         run: |
+          python ingest_topics.py || echo "::warning::ingest_topics failed, continuing"
           python embed.py
           python classify.py
           python trend.py

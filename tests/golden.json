@@ -16,9 +16,12 @@
    "atexit",
    "claim_next_reading_item",
    "count_pending_reading_items",
+   "create_topic",
    "datetime",
    "delete_reading_item",
+   "delete_topic",
    "dict_row",
+   "find_topic_by_query",
    "get_all_embeddings",
    "get_all_trend_scores",
    "get_connection",
@@ -34,9 +37,13 @@
    "get_tags_for_keys",
    "get_tags_with_counts",
    "get_top_trend_scores",
+   "get_topic",
+   "get_topic_items",
    "get_worker_status",
    "init_db",
+   "link_topic_items",
    "list_reading_items",
+   "list_topics",
    "load_dotenv",
    "os",
    "psycopg",
@@ -47,6 +54,8 @@
    "save_reading_doc",
    "save_reading_translation",
    "timezone",
+   "topics",
+   "touch_topic",
    "tuple_row",
    "update_reading_item",
    "upsert_embeddings",
@@ -238,6 +247,7 @@
    "run_step",
    "search",
    "timezone",
+   "topics_router",
    "trend",
    "trending",
    "update_reading",
@@ -381,6 +391,48 @@
    ],
    "/admin/run-step/{step}",
    "run_step"
+  ],
+  [
+   [
+    "GET"
+   ],
+   "/topics",
+   "topic_list"
+  ],
+  [
+   [
+    "GET"
+   ],
+   "/topics/presets",
+   "topic_presets"
+  ],
+  [
+   [
+    "GET"
+   ],
+   "/topics/{topic_id}/items",
+   "topic_items"
+  ],
+  [
+   [
+    "POST"
+   ],
+   "/topics",
+   "add_topic"
+  ],
+  [
+   [
+    "POST"
+   ],
+   "/topics/{topic_id}/search",
+   "search_topic"
+  ],
+  [
+   [
+    "DELETE"
+   ],
+   "/topics/{topic_id}",
+   "remove_topic"
   ]
  ],
  "pipeline_steps": [
@@ -1283,7 +1335,10 @@
    "add_reading_item",
    "claim_next_reading_item",
    "count_pending_reading_items",
+   "create_topic",
    "delete_reading_item",
+   "delete_topic",
+   "find_topic_by_query",
    "get_all_embeddings",
    "get_all_trend_scores",
    "get_connection",
@@ -1299,15 +1354,20 @@
    "get_tags_for_keys",
    "get_tags_with_counts",
    "get_top_trend_scores",
+   "get_topic",
+   "get_topic_items",
    "get_worker_status",
    "init_db",
+   "link_topic_items",
    "list_reading_items",
+   "list_topics",
    "reading_ids_missing_summary",
    "record_interaction",
    "record_snapshots",
    "requeue_interrupted_reading_items",
    "save_reading_doc",
    "save_reading_translation",
+   "touch_topic",
    "update_reading_item",
    "upsert_embeddings",
    "upsert_items",
@@ -1444,7 +1504,7 @@
    "RuntimeError",
    "DATABASE_URL 沒有設定：本機請在專案根目錄執行 neon link 產生 .env，部署環境請在 Render 設定環境變數。"
   ],
-  "schema_sha": "0db140cc3dd217b7ce74dcb19ad3275a3b1c5b9b",
+  "schema_sha": "f06d4c4b91e3cda090dc8b4c515827e07edee36f",
   "func_sigs": {
    "_get_pool": "() -> psycopg_pool.pool.ConnectionPool",
    "_reset": "(conn: psycopg.Connection) -> None",
@@ -1483,7 +1543,15 @@
    "upsert_narrations": "(rows: list[dict]) -> None",
    "upsert_tags": "(rows: list[dict]) -> None",
    "upsert_trend_scores": "(rows: list[dict]) -> None",
-   "worker_heartbeat": "(model: str) -> None"
+   "worker_heartbeat": "(model: str) -> None",
+   "create_topic": "(label: str, query: str) -> int",
+   "delete_topic": "(topic_id: int) -> bool",
+   "find_topic_by_query": "(query: str) -> dict | None",
+   "get_topic": "(topic_id: int) -> dict | None",
+   "get_topic_items": "(topic_id: int, limit: int = 60) -> list[dict]",
+   "link_topic_items": "(topic_id: int, keys: list[tuple[str, str]]) -> int",
+   "list_topics": "() -> list[dict]",
+   "touch_topic": "(topic_id: int) -> None"
   },
   "constants": {
    "READING_LIST_COLUMNS": "'id, url, source, source_id, title, title_zh, authors, published_at, extraction, warnings, status, error, progress_done, progress_total, read_progress, created_at, updated_at'",

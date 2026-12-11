@@ -1,7 +1,7 @@
 """Postgres 資料存取層（套件）：整個 pipeline 共用同一份 Neon 資料庫。
 
 拆檔後的對照：connection（連線池、init_db）、schema（資料表定義）、pipeline（項目／embedding／標籤／趨勢）、
-reading（深讀清單）。這裡把所有名稱重新匯出，`import db; db.x` 與 `from db import x` 的寫法照舊可用。
+reading（深讀清單）、topics（訂閱領域）。這裡把所有名稱重新匯出，`import db; db.x` 與 `from db import x` 的寫法照舊可用。
 """
 
 from . import connection as _connection
@@ -54,6 +54,16 @@ from .reading import (  # noqa: F401
     worker_heartbeat,
     get_worker_status,
     reading_ids_missing_summary,
+)
+from .topics import (  # noqa: F401
+    list_topics,
+    get_topic,
+    find_topic_by_query,
+    create_topic,
+    delete_topic,
+    touch_topic,
+    link_topic_items,
+    get_topic_items,
 )
 
 

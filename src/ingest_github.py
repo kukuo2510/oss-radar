@@ -15,9 +15,13 @@ DEFAULT_QUERIES = ["topic:llm", "topic:machine-learning", "topic:agent"]
 LOOKBACK_DAYS = 14
 
 
-def fetch_github(query: str, max_results: int = 50) -> list[dict]:
-    """呼叫 GitHub 搜尋 API，抓出符合查詢條件、且在回溯期間內建立的 repo 清單。"""
-    since = (datetime.now(timezone.utc) - timedelta(days=LOOKBACK_DAYS)).strftime("%Y-%m-%d")
+def fetch_github(query: str, max_results: int = 50, *, date_field: str = "created",
+                 lookback_days: int = LOOKBACK_DAYS, timeout: float = 30) -> list[dict]:
+    """呼叫 GitHub 搜尋 API，抓出符合查詢條件、且在回溯期間內建立的 repo 清單。
+
+    date_field 傳 "pushed" 時改成找「回溯期間內有推送更新」的 repo（訂閱領域用）。
+    """
+    since = (datetime.now(timezone.utc) - timedelta(days=lookback_days)).strftime("%Y-%m-%d")
     headers = {"Accept": "application/vnd.github+json"}
     # 有設定 GITHUB_TOKEN 的話就帶上，可以提高 API 呼叫的速率限制（rate limit）；
     # 沒有設定也能運作，只是未登入狀態的限制會低很多。
@@ -26,12 +30,12 @@ def fetch_github(query: str, max_results: int = 50) -> list[dict]:
         headers["Authorization"] = f"Bearer {token}"
 
     params = {
-        "q": f"{query} created:>{since}",
+        "q": f"{query} {date_field}:>{since}",
         "sort": "stars",
         "order": "desc",
         "per_page": min(max_results, 100),
     }
-    resp = requests.get(GITHUB_API_URL, params=params, headers=headers, timeout=30)
+    resp = requests.get(GITHUB_API_URL, params=params, headers=headers, timeout=timeout)
     resp.raise_for_status()
 
     fetched_at = datetime.now(timezone.utc).isoformat()

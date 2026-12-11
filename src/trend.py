@@ -1,6 +1,6 @@
-"""幫每個項目（GitHub repo、HuggingFace model/dataset）算出一個 0~1 的熱度分數。
+"""幫每個項目（GitHub repo、HuggingFace model/dataset、Hacker News 文章）算出一個 0~1 的熱度分數。
 
-分數是根據指標（star 數/下載數）「隨時間變化的成長率」計算，而不是絕對數值 ——
+分數是根據指標（star 數/下載數/HN 分數）「隨時間變化的成長率」計算，而不是絕對數值 ——
 這樣一個這週從 10 顆星暴增到 200 顆星的 repo，排名會贏過一個已經穩定在 5000 顆星
 但一整年沒什麼變化的 repo。要算成長率，至少需要兩筆時間點不同的快照，
 這些快照就是排程器（scheduler）每天執行時持續累積進 `metric_snapshots` 表的。
@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 from db import get_connection, init_db, upsert_trend_scores
 
 MIN_SNAPSHOTS_FOR_GROWTH = 2
-SCORABLE_SOURCES = ("github", "huggingface_models", "huggingface_datasets")
+SCORABLE_SOURCES = ("github", "huggingface_models", "huggingface_datasets", "hackernews")
 
 
 def growth_rate(points: list[tuple[str, int]]) -> float:

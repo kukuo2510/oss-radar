@@ -54,7 +54,7 @@ export function card(page, title) {
   return page.getByRole("article").filter({ hasText: title });
 }
 
-// 閱讀頁裡的單一段落（含重點標籤）。
+// 閱讀頁裡的單一段落。
 export function readerBlock(page, id) {
   return page.locator(`#blk-${id}`);
 }

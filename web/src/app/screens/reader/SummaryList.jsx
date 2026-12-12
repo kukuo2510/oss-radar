@@ -1,4 +1,4 @@
-import { ArrowDown } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import { motion } from "motion/react";
 
 // 重點整理：AI 模型依原文整理的一句話＋幾個重點，每點附上依據的原文段落；點重點跳到那段。
@@ -19,7 +19,7 @@ export default function SummaryList({ summary, onJump }) {
                 <span>{p.text}</span>
                 <span className="r-summary-jump">
                   看原段落
-                  <ArrowDown className="size-3" aria-hidden="true" />
+                  <ArrowUp className="size-3" aria-hidden="true" />
                 </span>
               </motion.button>
             ) : (

@@ -68,22 +68,6 @@
   color: var(--primary);
 }
 
-/* 被重點引用的原文段落：左側琥珀色線＋「重點 2」標籤 */
-.r-keyblock {
-  position: relative;
-  margin-left: -15px;
-  padding-left: 12px;
-  border-left: 3px solid var(--accent);
-}
-
-.r-keytag {
-  display: inline-block;
-  margin-bottom: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--accent);
-}
-
 .r-flash {
   animation: r-flash 1.6s ease-out;
 }

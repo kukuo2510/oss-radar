@@ -1,6 +1,7 @@
 import { ThumbsUp, X } from "lucide-react";
 import { Button } from "@/next/components/ui/button";
 import CardFrame from "./CardFrame";
+import SendToReading from "./SendToReading";
 import formatMetric from "./formatMetric";
 import SourceBadge from "./SourceBadge";
 import SourceLink from "./SourceLink";
@@ -12,10 +13,13 @@ function titleStyle(source) {
   return "font-semibold break-all";
 }
 
-// 項目卡片（今日、探索、搜尋共用）。compact 不顯示說明與推薦理由；有給 onLike／onSkip 才出現按鈕。
+// 項目卡片（今日、探索、搜尋共用）。compact 不顯示說明與推薦理由，但論文例外：要看得到簡介才能決定送不送翻譯。
+// 有給 onLike／onSkip 才出現評分按鈕。
 export default function ItemCard({ item, compact = false, liked = false, onLike, onSkip }) {
   const metric = formatMetric(item.source, item.metric);
   const showMatch = item.basis === "personalized" && item.score != null;
+  const isPaper = item.source === "arxiv";
+  const showIntro = !compact || isPaper;
 
   return (
     <CardFrame className="flex flex-col gap-2">
@@ -30,18 +34,20 @@ export default function ItemCard({ item, compact = false, liked = false, onLike,
       </h3>
       <SourceLink url={item.url} />
 
-      {!compact && item.description && item.description !== item.title && (
+      {showIntro && item.description && item.description !== item.title && (
         <p className="m-0 line-clamp-3 font-[family-name:var(--font-latin-serif)] text-sm text-muted-foreground">
           {item.description}
         </p>
       )}
 
-      {!compact && item.narration && (
+      {showIntro && item.narration && (
         <div className="border-l-2 border-amber pl-3">
           <span className="text-xs font-semibold tracking-wide text-primary">推薦理由</span>
           <p className="m-0 font-serif text-sm leading-7">{item.narration}</p>
         </div>
       )}
+
+      {isPaper && <SendToReading url={item.url} />}
 
       {(onLike || onSkip) && (
         <div className="mt-1 flex gap-2">

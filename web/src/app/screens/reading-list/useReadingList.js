@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { getReaderWorker, getReadingList } from "../../../api";
+import { syncSent } from "../../hooks/useSentPapers";
 
 // 深讀清單與翻譯站狀態的資料。
 // active: 清單看得到時為 true；listVersion: 變動時重新載入。
@@ -13,6 +14,7 @@ export default function useReadingList(active, listVersion) {
     return Promise.all([getReadingList(), getReaderWorker()])
       .then(([list, w]) => {
         setItems(list);
+        syncSent(list);
         setWorker(w);
         setError(null);
       })

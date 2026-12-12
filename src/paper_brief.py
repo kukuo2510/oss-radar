@@ -5,7 +5,7 @@
 """
 
 from db import papers_missing_brief, save_paper_brief
-from reader_llm import CJK_RE, PUBLIC_LOG, chat, to_taiwan
+from reader_llm import CJK_RE, PUBLIC_LOG, chat
 from recommend import recommend
 
 LATEST = 40  # 依發表時間往回看幾篇
@@ -27,7 +27,8 @@ def write_brief(model: str, title: str, abstract: str) -> str | None:
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": f"標題：{title}\n\n摘要：{abstract}"},
     ]
-    text = to_taiwan(chat(model, messages, num_predict=400).strip())
+    # 刻意不過 to_taiwan：模型本來就寫台灣繁體，再轉一次反而改壞（「只靠」變「隻靠」、「通過標準」變「透過標準」）。
+    text = chat(model, messages, num_predict=400).strip()
     if not CJK_RE.search(text) or len(text) > MAX_CHARS or "$" in text or "\\" in text:
         return None
     return text

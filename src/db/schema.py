@@ -18,6 +18,9 @@ CREATE TABLE IF NOT EXISTS items (
     PRIMARY KEY (source, source_id)
 );
 
+-- arXiv 論文的中文簡介（翻譯 worker 寫入）。NULL 代表還沒寫，前端顯示英文摘要。
+ALTER TABLE items ADD COLUMN IF NOT EXISTS description_zh TEXT;
+
 CREATE TABLE IF NOT EXISTS metric_snapshots (
     source      TEXT NOT NULL,
     source_id   TEXT NOT NULL,

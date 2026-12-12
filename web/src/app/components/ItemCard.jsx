@@ -13,6 +13,24 @@ function titleStyle(source) {
   return "font-semibold break-all";
 }
 
+// 簡介：論文有中文版就顯示中文（AI 寫的，要看得出來），沒有就顯示原本的說明。
+function Intro({ item }) {
+  if (item.description_zh) {
+    return (
+      <p className="m-0 font-serif text-sm leading-7">
+        <span className="mr-1.5 text-xs font-semibold text-muted-foreground">AI 簡介</span>
+        {item.description_zh}
+      </p>
+    );
+  }
+  if (!item.description || item.description === item.title) return null;
+  return (
+    <p className="m-0 line-clamp-3 font-[family-name:var(--font-latin-serif)] text-sm text-muted-foreground">
+      {item.description}
+    </p>
+  );
+}
+
 // 項目卡片（今日、探索、搜尋共用）。compact 不顯示說明與推薦理由，但論文例外：要看得到簡介才能決定送不送翻譯。
 // 有給 onLike／onSkip 才出現評分按鈕。
 export default function ItemCard({ item, compact = false, liked = false, onLike, onSkip }) {
@@ -34,11 +52,7 @@ export default function ItemCard({ item, compact = false, liked = false, onLike,
       </h3>
       <SourceLink url={item.url} />
 
-      {showIntro && item.description && item.description !== item.title && (
-        <p className="m-0 line-clamp-3 font-[family-name:var(--font-latin-serif)] text-sm text-muted-foreground">
-          {item.description}
-        </p>
-      )}
+      {showIntro && <Intro item={item} />}
 
       {showIntro && item.narration && (
         <div className="border-l-2 border-amber pl-3">

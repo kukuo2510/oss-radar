@@ -25,3 +25,15 @@ test("已經在深讀清單裡的不能重複送", async ({ page, api }) => {
 
   await expect(page.getByRole("button", { name: "已在深讀" }).first()).toBeDisabled();
 });
+
+test("有中文簡介就顯示中文，沒有就顯示英文摘要", async ({ page, api }) => {
+  const zh = { ...paper, description_zh: "這是虛構的中文簡介。" };
+  api.on("GET", /^\/items$/, () => ({ json: [zh, feedItem({ source: "arxiv", source_id: "2601.00002" })] }));
+  api.db.reading = [];
+  await page.goto("/");
+
+  const first = page.getByRole("article").filter({ hasText: "2601.00001" }).first();
+  await expect(first).toContainText("這是虛構的中文簡介。");
+  await expect(first).not.toContainText("虛構的項目說明。");
+  await expect(page.getByRole("article").filter({ hasText: "2601.00002" }).first()).toContainText("虛構的項目說明。");
+});

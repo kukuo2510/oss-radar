@@ -13,6 +13,7 @@
 用法（在 src/ 底下）：
     python reader_worker.py              # 處理完佇列就結束
     python reader_worker.py --no-narrate # 不補寫推薦理由
+    python reader_worker.py --no-brief   # 不寫論文中文簡介
 """
 
 import argparse
@@ -23,6 +24,7 @@ import traceback
 from pathlib import Path
 
 import db
+import paper_brief
 import reader_fetch
 import reader_translate
 import report_agent
@@ -94,6 +96,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", default=reader_translate.DEFAULT_MODEL)
     ap.add_argument("--no-narrate", action="store_true", help="不補寫推薦理由")
+    ap.add_argument("--no-brief", action="store_true", help="不寫論文中文簡介")
     args = ap.parse_args()
 
     # 一定要在認領任何項目之前檢查：缺金鑰時每一篇都會翻譯失敗、被標成 failed。
@@ -152,6 +155,13 @@ def main() -> int:
         except Exception as e:
             log_error(e)
     db.worker_heartbeat(args.model)
+
+    if not args.no_brief:
+        try:
+            paper_brief.main(args.model)
+        except Exception as e:
+            log_error(e)
+        db.worker_heartbeat(args.model)
     return 0
 
 

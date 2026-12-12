@@ -288,3 +288,15 @@ ol.r-list {
   border: 0;
   border-top: 1px solid var(--line);
 }
+
+/* 公式：太寬時自己橫向捲，不撐開整頁 */
+.r-math-body {
+  min-width: 0;
+  flex: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.r-article .katex {
+  font-size: 1.05em;
+}

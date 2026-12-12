@@ -11,6 +11,7 @@ import { MODES, loadSettings, saveSettings } from "../../components/reader/reade
 import ArticleBody from "./reader/ArticleBody";
 import ArticleMeta from "./reader/ArticleMeta";
 import Credit from "./reader/Credit";
+import { MathEnabled } from "./reader/MathText";
 import ReaderHeader from "./reader/ReaderHeader";
 import SegmentedButtons from "./reader/SegmentedButtons";
 import SummaryList from "./reader/SummaryList";
@@ -63,14 +64,16 @@ export default function ReaderScreen({ id, onBack, onProgressSaved }) {
         {item && !doc && <StateMessage>這篇還在處理中，翻譯完成後就能閱讀。</StateMessage>}
 
         {doc && (
-          <article className="r-article flex flex-col gap-[18px] px-[22px] pt-[22px] pb-[calc(40px+env(safe-area-inset-bottom,0px))]">
-            <ArticleMeta doc={doc} translation={translation} />
-            <SegmentedButtons label="閱讀模式" options={MODES} value={settings.mode} onChange={(mode) => update({ mode })} />
-            {settings.mode === "zh" && <p className="-mt-2 mb-0 text-xs text-muted-foreground">點任一段落可展開該段原文。</p>}
-            <ArticleBody blocks={doc.blocks || []} translation={translation} mode={settings.mode} />
-            <SummaryList summary={translation?.summary} onJump={jumpTo} />
-            <Credit doc={doc} translation={translation} />
-          </article>
+          <MathEnabled.Provider value={doc.source === "arxiv"}>
+            <article className="r-article flex flex-col gap-[18px] px-[22px] pt-[22px] pb-[calc(40px+env(safe-area-inset-bottom,0px))]">
+              <ArticleMeta doc={doc} translation={translation} />
+              <SegmentedButtons label="閱讀模式" options={MODES} value={settings.mode} onChange={(mode) => update({ mode })} />
+              {settings.mode === "zh" && <p className="-mt-2 mb-0 text-xs text-muted-foreground">點任一段落可展開該段原文。</p>}
+              <ArticleBody blocks={doc.blocks || []} translation={translation} mode={settings.mode} />
+              <SummaryList summary={translation?.summary} onJump={jumpTo} />
+              <Credit doc={doc} translation={translation} />
+            </article>
+          </MathEnabled.Provider>
         )}
       </main>
     </motion.div>

@@ -37,6 +37,12 @@ export default function ReadingListScreen({ active, listVersion, failedShare, on
     load();
   }
 
+  // 刪掉就救不回來（譯文一起刪），先問一次。
+  function confirmDelete(item) {
+    const title = item.title_zh || item.title || item.url;
+    if (window.confirm(`確定要刪除「${title}」嗎？翻譯好的內容也會一起刪掉。`)) act(deleteReading, item.id);
+  }
+
   return (
     <>
       <ScreenTitle title="深讀" />
@@ -67,6 +73,7 @@ export default function ReadingListScreen({ active, listVersion, failedShare, on
             onOpen={onOpen}
             onRetry={(id) => act(retryReading, id)}
             onRemove={(id) => act(deleteReading, id)}
+            onDelete={confirmDelete}
           />
         ))}
 

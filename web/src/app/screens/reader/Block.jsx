@@ -1,6 +1,8 @@
 import { ExternalLink } from "lucide-react";
 import Bilingual from "./Bilingual";
 import CodeBlock from "./CodeBlock";
+import MathBlock from "./MathBlock";
+import MathText from "./MathText";
 
 // 依區塊類型畫出內文的一塊。tr 是這塊的翻譯（可能沒有）。
 export default function Block({ block, tr, mode }) {
@@ -56,7 +58,9 @@ export default function Block({ block, tr, mode }) {
                 {(block.rows || []).map((row, i) => (
                   <tr key={i}>
                     {row.map((cell, j) => (
-                      <td key={j}>{cell}</td>
+                      <td key={j}>
+                        <MathText>{cell}</MathText>
+                      </td>
                     ))}
                   </tr>
                 ))}
@@ -66,12 +70,7 @@ export default function Block({ block, tr, mode }) {
         </figure>
       );
     case "math":
-      return (
-        <div className="r-math">
-          <code>{block.text}</code>
-          {block.label && <span className="r-math-label">{block.label}</span>}
-        </div>
-      );
+      return <MathBlock block={block} />;
     case "prompt":
     case "code":
       return <CodeBlock block={block} />;

@@ -16,13 +16,14 @@ function publish(next) {
 }
 
 export function markSent(url) {
-  publish(new Set(sent).add(arxivId(url)));
+  const id = arxivId(url);
+  if (id) publish(new Set(sent).add(id));
 }
 
 // 深讀分頁每次拿到清單也會呼叫，刪除或封存後卡片上的按鈕才會恢復。
 // 封存的不算：再送一次後端會幫它取消封存。
 export function syncSent(list) {
-  publish(new Set(list.filter((it) => !it.archived_at).map((it) => arxivId(it.url))));
+  publish(new Set(list.filter((it) => !it.archived_at).map((it) => arxivId(it.url)).filter(Boolean)));
 }
 
 function load() {

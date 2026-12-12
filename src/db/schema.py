@@ -95,6 +95,9 @@ CREATE TABLE IF NOT EXISTS reading_items (
     updated_at     TEXT NOT NULL
 );
 
+-- 封存：從待讀／已讀清單收起來，原文和譯文都留著。NULL 代表沒封存。
+ALTER TABLE reading_items ADD COLUMN IF NOT EXISTS archived_at TEXT;
+
 -- 原文區塊與譯文分開存：清單頁只讀 reading_items，不必搬動動輒幾百 KB 的全文。
 CREATE TABLE IF NOT EXISTS reading_docs (
     item_id     BIGINT PRIMARY KEY REFERENCES reading_items (id) ON DELETE CASCADE,

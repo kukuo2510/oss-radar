@@ -17,6 +17,7 @@ export function readingItem(over = {}) {
     progress_done: 0,
     progress_total: 0,
     read_progress: 0,
+    archived_at: null,
     error: null,
     ...over,
   };

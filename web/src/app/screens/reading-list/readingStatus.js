@@ -5,12 +5,19 @@ export const STATES = [
   { key: "unread", label: "待讀", empty: "沒有待讀的文章" },
   { key: "working", label: "處理中", empty: "沒有處理中的文章" },
   { key: "done", label: "已讀", empty: "還沒有讀完的文章" },
+  { key: "archived", label: "封存", empty: "沒有封存的文章" },
 ];
 
 // 失敗的項目也算「處理中」，重試和移除都在那裡。
 export function stateOf(item) {
+  if (item.archived_at) return "archived";
   if (item.status !== "ready") return "working";
   return item.read_progress >= READ_DONE ? "done" : "unread";
+}
+
+// 後端還沒部署封存功能時，清單裡沒有 archived_at 這個欄位。
+export function supportsArchive(items) {
+  return items.some((item) => item.archived_at !== undefined);
 }
 
 export function timeAgo(iso) {

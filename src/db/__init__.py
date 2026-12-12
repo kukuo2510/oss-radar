@@ -45,6 +45,7 @@ from .reading import (  # noqa: F401
     list_reading_items,
     get_reading_item,
     update_reading_item,
+    set_reading_archived,
     delete_reading_item,
     save_reading_doc,
     save_reading_translation,

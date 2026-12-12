@@ -11,7 +11,7 @@ from .connection import get_connection
 
 READING_LIST_COLUMNS = (
     "id, url, source, source_id, title, title_zh, authors, published_at, extraction, warnings, "
-    "status, error, progress_done, progress_total, read_progress, created_at, updated_at"
+    "status, error, progress_done, progress_total, read_progress, created_at, updated_at, archived_at"
 )
 # update_reading_item() 只允許改這些欄位，避免呼叫端傳進任意欄位名稱拼進 SQL。
 READING_UPDATABLE = {
@@ -26,14 +26,14 @@ def _utcnow() -> str:
 
 
 def add_reading_item(url: str) -> dict:
-    """加入深讀清單；同一個網址已經在清單裡就直接回傳原本那筆，不重複加。"""
+    """加入深讀清單；同一個網址已經在清單裡就回傳原本那筆，不重複加。封存過的會順便取消封存。"""
     now = _utcnow()
     with get_connection() as conn:
         conn.row_factory = dict_row
         return conn.execute(
             f"""
             INSERT INTO reading_items (url, created_at, updated_at) VALUES (%s, %s, %s)
-            ON CONFLICT (url) DO UPDATE SET url = EXCLUDED.url
+            ON CONFLICT (url) DO UPDATE SET archived_at = NULL
             RETURNING {READING_LIST_COLUMNS}
             """,
             (url, now, now),
@@ -90,6 +90,17 @@ def update_reading_item(item_id: int, **fields) -> None:
         conn.execute(
             f"UPDATE reading_items SET {sets}, updated_at = %s WHERE id = %s",
             (*values, _utcnow(), item_id),
+        )
+
+
+def set_reading_archived(item_id: int, archived: bool) -> bool:
+    with get_connection() as conn:
+        return (
+            conn.execute(
+                "UPDATE reading_items SET archived_at = %s WHERE id = %s",
+                (_utcnow() if archived else None, item_id),
+            ).rowcount
+            > 0
         )
 
 

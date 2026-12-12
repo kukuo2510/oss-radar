@@ -62,6 +62,15 @@ export class MockApi {
         },
       ],
       [
+        "POST",
+        /^\/reading\/(\d+)\/archive$/,
+        (call, id) => {
+          const archived_at = call.body.archived ? "2026-01-02T00:00:00Z" : null;
+          db.reading = db.reading.map((r) => (r.id === Number(id) ? { ...r, archived_at } : r));
+          return ok({ ok: true });
+        },
+      ],
+      [
         "DELETE",
         /^\/reading\/(\d+)$/,
         (_call, id) => {

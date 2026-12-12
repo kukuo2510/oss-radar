@@ -93,6 +93,10 @@ export function retryReading(id) {
   return send("POST", `/reading/${id}/retry`);
 }
 
+export function archiveReading(id, archived) {
+  return send("POST", `/reading/${id}/archive`, { archived });
+}
+
 export function deleteReading(id) {
   return send("DELETE", `/reading/${id}`);
 }

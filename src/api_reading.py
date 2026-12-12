@@ -1,4 +1,4 @@
-"""API：深讀清單（收連結、清單、閱讀內容、進度、重試、刪除、翻譯站狀態）。"""
+"""API：深讀清單（收連結、清單、閱讀內容、進度、重試、封存、刪除、翻譯站狀態）。"""
 
 from datetime import datetime, timezone
 
@@ -13,6 +13,7 @@ from db import (
     get_reading_item,
     get_worker_status,
     list_reading_items,
+    set_reading_archived,
     update_reading_item,
 )
 
@@ -33,6 +34,10 @@ class ReadingIn(BaseModel):
 
 class ReadingPatch(BaseModel):
     read_progress: float
+
+
+class ArchiveIn(BaseModel):
+    archived: bool
 
 
 def normalize_reading_url(raw: str) -> str:
@@ -94,6 +99,13 @@ def retry_reading(item_id: int):
     if item["status"] != "failed":
         raise HTTPException(409, "只有失敗的項目可以重試")
     update_reading_item(item_id, status="queued", error=None)
+    return {"status": "ok"}
+
+
+@router.post("/reading/{item_id}/archive")
+def archive_reading(item_id: int, payload: ArchiveIn):
+    if not set_reading_archived(item_id, payload.archived):
+        raise HTTPException(404, "reading item not found")
     return {"status": "ok"}
 
 

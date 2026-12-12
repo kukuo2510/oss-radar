@@ -380,6 +380,13 @@
   ],
   [
    [
+    "POST"
+   ],
+   "/reading/{item_id}/archive",
+   "archive_reading"
+  ],
+  [
+   [
     "DELETE"
    ],
    "/reading/{item_id}",
@@ -1367,6 +1374,7 @@
    "requeue_interrupted_reading_items",
    "save_reading_doc",
    "save_reading_translation",
+   "set_reading_archived",
    "touch_topic",
    "update_reading_item",
    "upsert_embeddings",
@@ -1504,7 +1512,7 @@
    "RuntimeError",
    "DATABASE_URL 沒有設定：本機請在專案根目錄執行 neon link 產生 .env，部署環境請在 Render 設定環境變數。"
   ],
-  "schema_sha": "f06d4c4b91e3cda090dc8b4c515827e07edee36f",
+  "schema_sha": "17eb0566faba65ca43db77a053a694ea8af24d14",
   "func_sigs": {
    "_get_pool": "() -> psycopg_pool.pool.ConnectionPool",
    "_reset": "(conn: psycopg.Connection) -> None",
@@ -1512,7 +1520,10 @@
    "add_reading_item": "(url: str) -> dict",
    "claim_next_reading_item": "() -> dict | None",
    "count_pending_reading_items": "() -> int",
+   "create_topic": "(label: str, query: str) -> int",
    "delete_reading_item": "(item_id: int) -> bool",
+   "delete_topic": "(topic_id: int) -> bool",
+   "find_topic_by_query": "(query: str) -> dict | None",
    "get_all_embeddings": "() -> list[dict]",
    "get_all_trend_scores": "() -> dict",
    "get_connection": "()",
@@ -1528,33 +1539,31 @@
    "get_tags_for_keys": "(keys: list[tuple[str, str]]) -> dict",
    "get_tags_with_counts": "() -> list[dict]",
    "get_top_trend_scores": "(limit: int = 20) -> list[dict]",
+   "get_topic": "(topic_id: int) -> dict | None",
+   "get_topic_items": "(topic_id: int, limit: int = 60) -> list[dict]",
    "get_worker_status": "() -> dict | None",
    "init_db": "() -> None",
+   "link_topic_items": "(topic_id: int, keys: list[tuple[str, str]]) -> int",
    "list_reading_items": "() -> list[dict]",
+   "list_topics": "() -> list[dict]",
    "reading_ids_missing_summary": "() -> list[int]",
    "record_interaction": "(source: str, source_id: str, action: str) -> None",
    "record_snapshots": "(items: list[dict]) -> None",
    "requeue_interrupted_reading_items": "() -> int",
    "save_reading_doc": "(item_id: int, doc: dict) -> None",
    "save_reading_translation": "(item_id: int, translation: dict) -> None",
+   "set_reading_archived": "(item_id: int, archived: bool) -> bool",
+   "touch_topic": "(topic_id: int) -> None",
    "update_reading_item": "(item_id: int, **fields) -> None",
    "upsert_embeddings": "(rows: list[dict]) -> None",
    "upsert_items": "(items: list[dict]) -> int",
    "upsert_narrations": "(rows: list[dict]) -> None",
    "upsert_tags": "(rows: list[dict]) -> None",
    "upsert_trend_scores": "(rows: list[dict]) -> None",
-   "worker_heartbeat": "(model: str) -> None",
-   "create_topic": "(label: str, query: str) -> int",
-   "delete_topic": "(topic_id: int) -> bool",
-   "find_topic_by_query": "(query: str) -> dict | None",
-   "get_topic": "(topic_id: int) -> dict | None",
-   "get_topic_items": "(topic_id: int, limit: int = 60) -> list[dict]",
-   "link_topic_items": "(topic_id: int, keys: list[tuple[str, str]]) -> int",
-   "list_topics": "() -> list[dict]",
-   "touch_topic": "(topic_id: int) -> None"
+   "worker_heartbeat": "(model: str) -> None"
   },
   "constants": {
-   "READING_LIST_COLUMNS": "'id, url, source, source_id, title, title_zh, authors, published_at, extraction, warnings, status, error, progress_done, progress_total, read_progress, created_at, updated_at'",
+   "READING_LIST_COLUMNS": "'id, url, source, source_id, title, title_zh, authors, published_at, extraction, warnings, status, error, progress_done, progress_total, read_progress, created_at, updated_at, archived_at'",
    "READING_UPDATABLE": [
     "authors",
     "error",

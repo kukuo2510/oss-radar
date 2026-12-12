@@ -1,14 +1,16 @@
 import { motion } from "motion/react";
-import { CircleAlert, Trash2 } from "lucide-react";
+import { CircleAlert } from "lucide-react";
 import OriginalLink from "@/next/components/OriginalLink";
 import { Button } from "@/next/components/ui/button";
 import CardFrame from "../../components/CardFrame";
+import CardActions from "./CardActions";
 import { READ_DONE, progressPct, statusText, timeAgo } from "./readingStatus";
 
 const SOURCE_LABEL = { x: "X", arxiv: "arXiv" };
 
-// 清單上的一篇文章。處理完成的點標題開啟；失敗的顯示原因與重試、移除，其他狀態可刪除。
-export default function ReadingCard({ item, onOpen, onRetry, onRemove, onDelete }) {
+// 清單上的一篇文章。處理完成的點標題開啟；失敗的顯示原因與重試、移除。
+// 其他狀態右下角是封存；封存分頁裡才能取消封存或刪除。onArchive 沒傳（後端還不支援）就只給刪除。
+export default function ReadingCard({ item, onOpen, onRetry, onRemove, onDelete, onArchive }) {
   const title = item.title_zh || item.title || item.url;
   const meta = [SOURCE_LABEL[item.source] || "等待抓取", item.authors?.[0], timeAgo(item.created_at) + "加入"]
     .filter(Boolean)
@@ -58,9 +60,7 @@ export default function ReadingCard({ item, onOpen, onRetry, onRemove, onDelete 
           </div>
           <div className="flex items-center justify-between gap-2">
             <p className="m-0 text-xs text-muted-foreground">{statusText(item)}</p>
-            <Button variant="ghost" className="size-11 shrink-0 text-muted-foreground" aria-label="刪除文章" onClick={() => onDelete(item)}>
-              <Trash2 aria-hidden="true" />
-            </Button>
+            <CardActions item={item} onArchive={onArchive} onDelete={onDelete} />
           </div>
         </>
       )}

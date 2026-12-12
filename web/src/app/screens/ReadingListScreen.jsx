@@ -1,5 +1,5 @@
 // 深讀清單（舊版 components/ReadingList.jsx）。資料直接呼叫 src/api.js
-// （getReadingList、getReaderWorker、addReading、retryReading、deleteReading），不用全域 store。
+// （getReadingList、getReaderWorker、addReading、retryReading、archiveReading、deleteReading），不用全域 store。
 // props:
 //   active: boolean       清單看得到時為 true。15 秒輪詢只在 true 時跑。
 //   listVersion: number   變動時重新載入（放進 effect 相依即可）。App 在分享加入後、
@@ -13,14 +13,14 @@
 import { useState } from "react";
 import FeedSkeleton from "@/next/components/FeedSkeleton";
 import WakingNotice from "@/next/components/WakingNotice";
-import { deleteReading, retryReading } from "../../api";
+import { archiveReading, deleteReading, retryReading } from "../../api";
 import useSlow from "../../useSlow";
 import ScreenTitle from "../components/ScreenTitle";
 import AddUrlForm from "./reading-list/AddUrlForm";
 import ReadingCard from "./reading-list/ReadingCard";
 import StatusTabs from "./reading-list/StatusTabs";
 import WorkerStatus from "./reading-list/WorkerStatus";
-import { STATES, stateOf } from "./reading-list/readingStatus";
+import { STATES, stateOf, supportsArchive } from "./reading-list/readingStatus";
 import useReadingList from "./reading-list/useReadingList";
 
 export default function ReadingListScreen({ active, listVersion, failedShare, onOpen }) {
@@ -29,7 +29,9 @@ export default function ReadingListScreen({ active, listVersion, failedShare, on
   const slow = useSlow(loading);
 
   const visible = items.filter((it) => stateOf(it) === state);
-  const options = STATES.map((s) => ({ ...s, count: items.filter((it) => stateOf(it) === s.key).length }));
+  const canArchive = supportsArchive(items);
+  const tabs = canArchive ? STATES : STATES.filter((s) => s.key !== "archived");
+  const options = tabs.map((s) => ({ ...s, count: items.filter((it) => stateOf(it) === s.key).length }));
 
   // 加入成功後切到「處理中」看進度。
   function added() {
@@ -74,6 +76,7 @@ export default function ReadingListScreen({ active, listVersion, failedShare, on
             onRetry={(id) => act(retryReading, id)}
             onRemove={(id) => act(deleteReading, id)}
             onDelete={confirmDelete}
+            onArchive={canArchive ? (id, archived) => act((target) => archiveReading(target, archived), id) : undefined}
           />
         ))}
 

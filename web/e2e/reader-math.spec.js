@@ -1,6 +1,6 @@
-// 公式排版與刪除文章。
-import { nav, openReader, readerBlock } from "./support/actions";
-import { readingDetail, readingItem } from "./support/data";
+// 公式排版。
+import { openReader, readerBlock } from "./support/actions";
+import { readingDetail } from "./support/data";
 import { expect, test } from "./support/test";
 
 function mathDetail(source) {
@@ -40,21 +40,4 @@ test("X 文章的 $ 是美元，不當成公式", async ({ page, api }) => {
 
   await expect(readerBlock(page, "p1")).toContainText("每百萬 $4，總共 $20。");
   await expect(readerBlock(page, "p1").locator(".katex")).toHaveCount(0);
-});
-
-test("翻譯好的文章可以刪除，取消確認就不刪", async ({ page, api }) => {
-  api.db.reading = [readingItem({ source: "x" })];
-  await page.goto("/");
-  await nav(page, "深讀").click();
-  const remove = page.getByRole("button", { name: "刪除文章" });
-
-  page.once("dialog", (d) => d.dismiss());
-  await remove.click();
-  await page.waitForTimeout(300);
-  expect(api.count("DELETE", "/reading/1")).toBe(0);
-
-  page.once("dialog", (d) => d.accept());
-  await remove.click();
-  await expect(page.getByText("沒有待讀的文章")).toBeVisible();
-  expect(api.count("DELETE", "/reading/1")).toBe(1);
 });

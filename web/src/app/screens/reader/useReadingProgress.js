@@ -12,6 +12,7 @@ export default function useReadingProgress(id, item, onSaved) {
   const pending = useRef(null);
   const timer = useRef(null);
   const restored = useRef(false);
+  const reachedEnd = useRef(false); // 這次開啟有沒有讀到底
   const saved = useRef(onSaved);
   const reduced = useReducedMotion();
 
@@ -61,7 +62,9 @@ export default function useReadingProgress(id, item, onSaved) {
     const max = el.scrollHeight - el.clientHeight;
     const value = max > 0 ? Math.min(1, Math.max(0, el.scrollTop / max)) : 1;
     progress.set(value);
-    pending.current = value;
+    // 讀到底之後往回翻（例如點文末重點看原段落）仍算讀完；進度條照實際位置顯示。
+    if (value >= READ_DONE) reachedEnd.current = true;
+    pending.current = reachedEnd.current ? Math.max(value, READ_DONE) : value;
     clearTimeout(timer.current);
     timer.current = setTimeout(() => flush(), SAVE_DELAY);
   }

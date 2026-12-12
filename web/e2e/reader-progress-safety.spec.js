@@ -32,3 +32,20 @@ for (const waitMs of [0, 50, 300]) {
     for (const value of sent) expect(value).toBeCloseTo(0.5, 2);
   });
 }
+
+test("讀完後點文末重點跳回段落，不會變回待讀", async ({ page, api }) => {
+  await page.goto("/");
+  await openReader(page);
+  await page.waitForTimeout(300);
+  await page.getByRole("main").evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
+  await expect.poll(() => api.count("PATCH", "/reading/1"), { timeout: 4000 }).toBe(1);
+
+  await page.getByRole("button", { name: /第二個假重點在第二十五段/ }).click();
+  await expect(page.locator("#blk-p25")).toBeInViewport();
+  await page.waitForTimeout(2500);
+  const sent = api.find("PATCH", "/reading/1").map((r) => r.body.read_progress);
+  expect(sent.length).toBeGreaterThan(1);
+  expect(sent.filter((v) => v < 0.98)).toEqual([]);
+});

@@ -11,7 +11,7 @@ import { MODES, loadSettings, saveSettings } from "../../components/reader/reade
 import ArticleBody from "./reader/ArticleBody";
 import ArticleMeta from "./reader/ArticleMeta";
 import Credit from "./reader/Credit";
-import { MathEnabled } from "./reader/MathText";
+import { MathEnabled } from "./reader/mathContext";
 import ReaderHeader from "./reader/ReaderHeader";
 import SegmentedButtons from "./reader/SegmentedButtons";
 import SummaryList from "./reader/SummaryList";

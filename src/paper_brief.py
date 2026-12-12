@@ -10,7 +10,7 @@ from recommend import recommend
 
 LATEST = 40  # 依發表時間往回看幾篇
 PER_RUN = 40  # 一次最多寫幾篇
-MAX_CHARS = 260
+MAX_CHARS = 400  # 夾很多英文術語時常寫到 300 字上下
 
 SYSTEM_PROMPT = """你替台灣的工程師寫論文簡介，讓對方決定要不要花時間讀全文。
 只根據給你的標題和英文摘要，用 2 到 3 句繁體中文（台灣用語）說明：這篇要解決什麼問題、做法是什麼、結果如何。

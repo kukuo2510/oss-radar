@@ -4,6 +4,7 @@
 //   active: boolean       清單看得到時為 true。15 秒輪詢只在 true 時跑。
 //   listVersion: number   變動時重新載入（放進 effect 相依即可）。App 在分享加入後、
 //                         離開閱讀頁、閱讀進度存好、再次切到本分頁時加一。
+//   failedShare           分享加入失敗的 { url, error }，沒有時為 null。
 //   onOpen(id): void      開啟閱讀頁。
 // 外層 TabPanel 就是捲動容器，這裡不要再包捲動區，也不要用 <main>（整個 App 只有閱讀頁有 main）。
 // 第一次切到這個分頁才掛載，之後切走不卸載（狀態會保留）。子元件放在 screens/reading-list/。
@@ -22,7 +23,7 @@ import WorkerStatus from "./reading-list/WorkerStatus";
 import { STATES, stateOf } from "./reading-list/readingStatus";
 import useReadingList from "./reading-list/useReadingList";
 
-export default function ReadingListScreen({ active, listVersion, onOpen }) {
+export default function ReadingListScreen({ active, listVersion, failedShare, onOpen }) {
   const { items, worker, loading, error, load, act } = useReadingList(active, listVersion);
   const [state, setState] = useState("unread");
   const slow = useSlow(loading);
@@ -40,7 +41,7 @@ export default function ReadingListScreen({ active, listVersion, onOpen }) {
     <>
       <ScreenTitle title="深讀" />
       <div className="flex flex-col gap-3 px-4 pb-8">
-        <AddUrlForm onAdded={added} />
+        <AddUrlForm onAdded={added} draft={failedShare} />
         <WorkerStatus worker={worker} />
         <StatusTabs options={options} value={state} onChange={setState} />
 

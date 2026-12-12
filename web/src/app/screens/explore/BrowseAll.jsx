@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import FeedSkeleton from "@/next/components/FeedSkeleton";
+import { Button } from "@/next/components/ui/button";
 import { getItems, getTags } from "../../../api";
 import Chip from "../../components/Chip";
+import errorText from "../../components/errorText";
 import FilterBar from "../../components/FilterBar";
 import ItemList from "../../components/ItemList";
 import StateMessage from "../../components/StateMessage";
@@ -21,17 +23,26 @@ export default function BrowseAll() {
   const [tag, setTag] = useState("");
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [attempt, setAttempt] = useState(0); // 按重試時加一，清單和標籤一起重抓
 
   useEffect(() => {
     getTags().then(setTags).catch(() => {});
-  }, []);
+  }, [attempt]);
 
   useEffect(() => {
+    // 篩選換掉之後，上一個條件晚到的回應要丟掉。
+    let stale = false;
     setLoading(true);
+    setError(null);
     getItems({ source: source || undefined, tag: tag || undefined, limit: 30 })
-      .then(setItems)
-      .finally(() => setLoading(false));
-  }, [source, tag]);
+      .then((list) => !stale && setItems(list))
+      .catch((e) => !stale && setError(errorText(e)))
+      .finally(() => !stale && setLoading(false));
+    return () => {
+      stale = true;
+    };
+  }, [source, tag, attempt]);
 
   return (
     <>
@@ -54,6 +65,13 @@ export default function BrowseAll() {
           </p>
           <FeedSkeleton />
         </>
+      ) : error ? (
+        <StateMessage tone="error" role="alert">
+          <p className="m-0">載入失敗：{error}</p>
+          <Button variant="outline" className="h-11" onClick={() => setAttempt((n) => n + 1)}>
+            重試
+          </Button>
+        </StateMessage>
       ) : items.length === 0 ? (
         <StateMessage>沒有符合的項目</StateMessage>
       ) : (

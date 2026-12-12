@@ -21,7 +21,9 @@ export default function App() {
   // 深讀清單要重新載入時加一。
   const [listVersion, setListVersion] = useState(0);
   const reloadList = useCallback(() => setListVersion((v) => v + 1), []);
-  useShareIntake(reloadList);
+  // 分享加入失敗的內容，交給清單的「貼上網址」欄。
+  const [failedShare, setFailedShare] = useState(null);
+  useShareIntake(reloadList, setFailedShare);
 
   // 離開閱讀頁（返回鈕或系統返回）就更新清單上的進度。
   const wasReading = useRef(false);
@@ -49,7 +51,14 @@ export default function App() {
   const screens = {
     today: <TodayScreen active={isActive("today")} />,
     explore: <ExploreScreen active={isActive("explore")} />,
-    reading: <ReadingListScreen active={isActive("reading")} listVersion={listVersion} onOpen={openReading} />,
+    reading: (
+      <ReadingListScreen
+        active={isActive("reading")}
+        listVersion={listVersion}
+        failedShare={failedShare}
+        onOpen={openReading}
+      />
+    ),
     search: <SearchScreen active={isActive("search")} />,
   };
 

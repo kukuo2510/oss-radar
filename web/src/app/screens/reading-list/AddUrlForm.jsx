@@ -1,13 +1,21 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/next/components/ui/button";
 import { addReading } from "../../../api";
 
 // 貼上網址加入深讀清單。X 貼文和 arXiv 論文都收，不支援的網址由後端回覆原因。
-export default function AddUrlForm({ onAdded }) {
+// draft 是分享加入失敗的 { url, error }：有的話展開表單並預填。
+export default function AddUrlForm({ onAdded, draft }) {
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState("");
   const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (!draft) return;
+    setOpen(true);
+    setUrl(draft.url);
+    setError(draft.error);
+  }, [draft]);
 
   async function submit(e) {
     e.preventDefault();

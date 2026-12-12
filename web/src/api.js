@@ -54,8 +54,9 @@ export async function recordInteraction(source, sourceId, action) {
 // ---------------- 深讀 ----------------
 
 // 送出非 GET 請求的小工具；後端回 4xx 時把錯誤說明（detail）帶給呼叫端顯示。
-async function send(method, path, body) {
+async function send(method, path, body, options) {
   const res = await fetch(`${API_BASE}${path}`, {
+    ...options,
     method,
     headers: body ? { "Content-Type": "application/json" } : undefined,
     body: body ? JSON.stringify(body) : undefined,
@@ -83,8 +84,9 @@ export function getReaderWorker() {
   return request("/reading/worker");
 }
 
-export function saveReadingProgress(id, readProgress) {
-  return send("PATCH", `/reading/${id}`, { read_progress: readProgress });
+// keepalive 只在切走或關掉頁面時帶，讓請求不被中斷；一般儲存不帶。
+export function saveReadingProgress(id, readProgress, { keepalive = false } = {}) {
+  return send("PATCH", `/reading/${id}`, { read_progress: readProgress }, keepalive ? { keepalive } : undefined);
 }
 
 export function retryReading(id) {

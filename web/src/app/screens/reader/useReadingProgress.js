@@ -20,18 +20,30 @@ export default function useReadingProgress(id, item, onSaved) {
   });
 
   // 把還沒送出的進度送掉；沒有就什麼都不做，所以返回與卸載各呼叫一次也只會送一筆。
-  const flush = useCallback(() => {
+  const flush = useCallback((keepalive = false) => {
     clearTimeout(timer.current);
     const value = pending.current;
     if (value === null) return;
     pending.current = null;
-    saveReadingProgress(id, value)
+    saveReadingProgress(id, value, { keepalive })
       .then(() => saved.current?.())
       .catch(() => {});
   }, [id]);
 
   // 系統返回鍵造成的卸載不會經過返回鈕，離開時補送。
-  useEffect(() => flush, [flush]);
+  useEffect(() => () => flush(), [flush]);
+
+  // 切到別的 App 或關掉分頁時不會卸載，要另外補送（帶 keepalive，讓頁面關掉後請求仍能送完）。
+  useEffect(() => {
+    const onHide = () => document.visibilityState === "hidden" && flush(true);
+    const onPageHide = () => flush(true);
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", onPageHide);
+    };
+  }, [flush]);
 
   // 打開時捲回上次讀到的位置（只做一次）。
   useEffect(() => {
@@ -51,7 +63,7 @@ export default function useReadingProgress(id, item, onSaved) {
     progress.set(value);
     pending.current = value;
     clearTimeout(timer.current);
-    timer.current = setTimeout(flush, SAVE_DELAY);
+    timer.current = setTimeout(() => flush(), SAVE_DELAY);
   }
 
   // 捲到指定段落並閃一下。只捲閱讀頁自己的容器（scrollIntoView 會連外層一起捲）。

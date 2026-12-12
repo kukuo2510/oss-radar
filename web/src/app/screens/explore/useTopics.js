@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { addTopic, deleteTopic, getTopicItems, getTopicPresets, getTopics, searchTopic } from "../../../api";
-
-// fetch 連不上時丟的是 TypeError，訊息是英文，換成看得懂的說法。
-const errorText = (e) => (e instanceof TypeError ? "連不上伺服器，請稍後再試" : e.message);
+import errorText from "../../components/errorText";
 
 // 我的領域的狀態與操作。畫面在 Topics.jsx。
 export default function useTopics() {
